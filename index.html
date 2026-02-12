@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Közmű Mobil — Koncepció</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.0/mermaid.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06080F;--surface:#0E1220;--card:#141929;--card2:#1C2137;
+  --border:#2A3045;--border2:#3A4565;
+  --primary:#2E86C1;--primary-light:#5DADE2;--primary-glow:#2E86C120;
+  --accent:#E67E22;--accent-light:#F5B041;--accent-glow:#E67E2220;
+  --green:#27AE60;--red:#E74C3C;--purple:#8E44AD;
+  --white:#F8F9FA;--gray:#8B95A5;--gray-dark:#4A5568;
+  --gas:#F1C40F;--water:#3498DB;--sewer:#8E44AD;--electric:#E74C3C;--telecom:#2ECC71;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:var(--sans);color:var(--white);line-height:1.7;overflow-x:hidden}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--primary)}
+
+/* ===== HERO ===== */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:60px 24px;position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,#2E86C108 0%,transparent 70%),
+             radial-gradient(ellipse 60% 50% at 30% 70%,#E67E2206 0%,transparent 60%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--primary-glow);border:1px solid #2E86C140;border-radius:40px;
+  padding:6px 18px;font-size:12px;color:var(--primary-light);font-weight:500;
+  letter-spacing:0.5px;margin-bottom:32px;position:relative;z-index:1;
+}
+.hero h1{
+  font-family:var(--serif);font-size:clamp(42px,7vw,72px);
+  font-weight:400;line-height:1.1;letter-spacing:-0.02em;
+  position:relative;z-index:1;max-width:800px;
+}
+.hero h1 .accent{color:var(--primary-light)}
+.hero .subtitle{
+  font-size:clamp(16px,2.5vw,20px);color:var(--gray);
+  margin-top:20px;max-width:600px;position:relative;z-index:1;
+  font-weight:300;line-height:1.6;
+}
+.hero-meta{
+  display:flex;gap:32px;margin-top:48px;position:relative;z-index:1;flex-wrap:wrap;justify-content:center;
+}
+.hero-meta-item{text-align:center}
+.hero-meta-item .value{font-family:var(--serif);font-size:32px;color:var(--accent-light)}
+.hero-meta-item .label{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.hero-scroll{
+  position:absolute;bottom:32px;left:50%;transform:translateX(-50%);
+  color:var(--gray-dark);font-size:12px;animation:float 2s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* ===== NAV ===== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(6,8,15,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:0 24px;
+  transform:translateY(-100%);transition:transform .3s;
+}
+.nav.visible{transform:translateY(0)}
+.nav-inner{
+  max-width:1200px;margin:0 auto;display:flex;align-items:center;
+  justify-content:space-between;height:56px;
+}
+.nav-logo{font-family:var(--serif);font-size:16px;color:var(--white)}
+.nav-links{display:flex;gap:24px}
+.nav-links a{
+  font-size:12px;color:var(--gray);text-decoration:none;
+  text-transform:uppercase;letter-spacing:1px;transition:color .2s;
+}
+.nav-links a:hover{color:var(--primary-light)}
+
+/* ===== SECTIONS ===== */
+.section{padding:100px 24px;position:relative}
+.section-inner{max-width:1000px;margin:0 auto}
+.section-num{
+  font-family:var(--mono);font-size:12px;color:var(--primary);
+  letter-spacing:2px;margin-bottom:12px;
+}
+.section h2{
+  font-family:var(--serif);font-size:clamp(28px,4vw,44px);
+  line-height:1.15;letter-spacing:-0.02em;margin-bottom:24px;
+}
+.section h2 .accent{color:var(--primary-light)}
+.section h3{
+  font-family:var(--serif);font-size:22px;margin:40px 0 16px;color:var(--white);
+}
+.section p{color:var(--gray);font-size:16px;margin-bottom:16px;max-width:700px}
+.section p.wide{max-width:none}
+
+/* Divider */
+.divider{
+  width:60px;height:3px;border-radius:2px;margin:40px 0;
+  background:linear-gradient(90deg,var(--primary),var(--accent));
+}
+
+/* ===== CARDS ===== */
+.card-grid{display:grid;gap:16px;margin:32px 0}
+.card-grid.cols-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card-grid.cols-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card-grid.cols-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:24px;transition:border-color .2s,transform .2s;
+}
+.card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.card .icon{font-size:28px;margin-bottom:12px}
+.card .title{font-weight:600;font-size:15px;color:var(--white);margin-bottom:6px}
+.card .desc{font-size:13px;color:var(--gray);line-height:1.5}
+.card .tag{
+  display:inline-block;font-size:10px;padding:3px 8px;border-radius:6px;
+  font-weight:600;margin-top:10px;
+}
+.tag-high{background:#27AE6020;color:var(--green)}
+.tag-medium{background:#E67E2220;color:var(--accent)}
+
+/* Stat card */
+.stat-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:24px;text-align:center;
+}
+.stat-card .num{font-family:var(--serif);font-size:36px;color:var(--accent-light)}
+.stat-card .unit{font-size:14px;color:var(--gray);margin-top:4px}
+.stat-card .label{font-size:12px;color:var(--gray-dark);margin-top:8px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* ===== TABLE ===== */
+.table-wrap{overflow-x:auto;margin:24px 0;border-radius:14px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  background:var(--card2);text-align:left;padding:12px 16px;
+  font-weight:600;color:var(--white);font-size:12px;
+  text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid var(--border);
+}
+td{padding:12px 16px;border-bottom:1px solid var(--border);color:var(--gray)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--card)}
+td.highlight{color:var(--white);font-weight:500}
+td.money{color:var(--accent-light);font-weight:600;font-family:var(--mono)}
+
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:32px;margin:32px 0}
+.timeline::before{
+  content:'';position:absolute;left:11px;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--primary),var(--accent),var(--green));
+  border-radius:1px;
+}
+.timeline-item{position:relative;padding-bottom:32px}
+.timeline-item:last-child{padding-bottom:0}
+.timeline-item .dot{
+  position:absolute;left:-27px;top:4px;width:14px;height:14px;
+  border-radius:50%;border:2px solid;background:var(--bg);
+}
+.timeline-item .phase{font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.timeline-item .title{font-size:16px;font-weight:600;color:var(--white);margin:4px 0}
+.timeline-item .detail{font-size:13px;color:var(--gray);line-height:1.6}
+.timeline-item .cost{
+  display:inline-block;margin-top:8px;font-family:var(--mono);font-size:12px;
+  padding:4px 10px;border-radius:6px;background:var(--accent-glow);
+  color:var(--accent-light);border:1px solid #E67E2230;
+}
+
+/* ===== BPMN ===== */
+.bpmn-container{
+  margin:32px 0;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;overflow-x:auto;
+}
+.bpmn-container .mermaid{display:flex;justify-content:center}
+.bpmn-title{font-size:13px;color:var(--gray);margin-bottom:16px;text-align:center;text-transform:uppercase;letter-spacing:1px}
+
+/* ===== WIREFRAME EMBED ===== */
+.wireframe-section{
+  background:var(--surface);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.wireframe-header{text-align:center;margin-bottom:40px}
+.wireframe-header .badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--accent-glow);border:1px solid #E67E2240;border-radius:20px;
+  padding:4px 14px;font-size:11px;color:var(--accent-light);margin-bottom:16px;
+}
+
+/* Phone mockup */
+.phone-showcase{display:flex;gap:40px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.phone{
+  width:280px;flex-shrink:0;border-radius:36px;background:#1a1a2e;padding:7px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 0 1px rgba(255,255,255,0.06);
+}
+.phone-screen{
+  border-radius:29px;overflow:hidden;background:var(--bg);height:560px;
+  display:flex;flex-direction:column;position:relative;
+}
+.phone-notch{display:flex;justify-content:center;padding-top:7px}
+.phone-notch-inner{width:80px;height:24px;background:#000;border-radius:16px}
+.phone-status{
+  display:flex;justify-content:space-between;padding:4px 16px 3px;font-size:10px;
+  font-weight:600;color:var(--white);
+}
+.phone-content{flex:1;overflow:hidden;position:relative}
+.phone-tab-bar{
+  display:flex;background:var(--card);border-top:1px solid var(--border);
+  padding:5px 0 14px;
+}
+.phone-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  font-size:9px;color:var(--gray);
+}
+.phone-tab.active{color:var(--primary)}
+.phone-tab svg{width:18px;height:18px}
+
+.phone-desc{max-width:320px}
+.phone-desc h4{font-family:var(--serif);font-size:20px;margin-bottom:12px}
+.phone-desc .feature-list{list-style:none;padding:0}
+.phone-desc .feature-list li{
+  padding:8px 0;border-bottom:1px solid var(--border);
+  font-size:13px;color:var(--gray);display:flex;align-items:flex-start;gap:8px;
+}
+.phone-desc .feature-list li::before{content:'→';color:var(--primary);font-weight:600;flex-shrink:0}
+
+/* ===== USP ===== */
+.usp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:32px 0}
+.usp-card{
+  background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);
+  border:1px solid var(--border);border-radius:16px;padding:28px 24px;
+  position:relative;overflow:hidden;
+}
+.usp-card::after{
+  content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;
+  border-radius:50%;opacity:0.05;
+}
+.usp-card:nth-child(1)::after{background:var(--primary)}
+.usp-card:nth-child(2)::after{background:var(--accent)}
+.usp-card:nth-child(3)::after{background:var(--green)}
+.usp-card:nth-child(4)::after{background:var(--purple)}
+.usp-card .num{
+  font-family:var(--serif);font-size:48px;color:var(--border2);
+  position:absolute;top:12px;right:20px;
+}
+.usp-card .icon{font-size:28px;margin-bottom:12px}
+.usp-card .title{font-weight:600;font-size:15px;margin-bottom:6px}
+.usp-card .desc{font-size:12px;color:var(--gray);line-height:1.5}
+
+/* ===== RISK ===== */
+.risk-item{
+  display:flex;gap:16px;padding:16px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;margin-bottom:10px;
+}
+.risk-level{
+  flex-shrink:0;width:56px;height:28px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+}
+.risk-high{background:#E74C3C20;color:var(--red);border:1px solid #E74C3C40}
+.risk-medium{background:#E67E2220;color:var(--accent);border:1px solid #E67E2240}
+.risk-low{background:#27AE6020;color:var(--green);border:1px solid #27AE6040}
+.risk-content .title{font-size:13px;font-weight:600;color:var(--white)}
+.risk-content .mitigation{font-size:12px;color:var(--gray);margin-top:4px}
+
+/* ===== FOOTER ===== */
+.footer{
+  text-align:center;padding:60px 24px;
+  border-top:1px solid var(--border);
+}
+.footer p{font-size:12px;color:var(--gray-dark)}
+
+/* ===== ANIMATIONS ===== */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .hero-meta{gap:20px}
+  .phone-showcase{flex-direction:column;align-items:center}
+  .nav-links{display:none}
+  .section{padding:60px 16px}
+}
+
+/* ===== MERMAID THEME OVERRIDE ===== */
+.mermaid{font-family:var(--sans) !important}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">E-Közmű <span style="color:var(--primary)">Mobil</span></div>
+    <div class="nav-links">
+      <a href="#problema">Probléma</a>
+      <a href="#megoldas">Megoldás</a>
+      <a href="#bpmn">Folyamatok</a>
+      <a href="#wireframe">Prototípus</a>
+      <a href="#uzleti-modell">Bevétel</a>
+      <a href="#utiterv">Ütemterv</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">📱 Koncepcióterv — 2026</div>
+  <h1>Az <span class="accent">E-Közmű</span> a felhasználók zsebében</h1>
+  <p class="subtitle">Mobilalkalmazás-koncepció a Lechner Tudásközpont Egyesített Elektronikus Közműnyilvántartás rendszeréhez</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><div class="value">55 000+</div><div class="label">Regisztrált felhasználó</div></div>
+    <div class="hero-meta-item"><div class="value">5 000+</div><div class="label">Kamarai tervező</div></div>
+    <div class="hero-meta-item"><div class="value">~195M Ft</div><div class="label">Új éves bevétel (24. hónap)</div></div>
+    <div class="hero-meta-item"><div class="value">0</div><div class="label">Versenyző alkalmazás</div></div>
+  </div>
+  <div class="hero-scroll">↓ Görgessen a koncepcióhoz</div>
+</section>
+
+<!-- 01. PROBLÉMA -->
+<section class="section" id="problema">
+  <div class="section-inner fade-in">
+    <div class="section-num">01 — PROBLÉMA</div>
+    <h2>A kötelező rendszert <span class="accent">nem lehet</span> mobilról használni</h2>
+    <p>Az e-közmű rendszer 2017 óta jogszabályi kötelezettségként működik — minden építési tevékenység előtt közműegyeztetést kell végezni rajta. A rendszernek 55 000 regisztrált felhasználója van, napi szinten használják tervezők és kivitelezők. <strong style="color:var(--white)">Mégis kizárólag asztali gépen érhető el.</strong></p>
+    <div class="divider"></div>
+
+    <div class="card-grid cols-2">
+      <div class="card">
+        <div class="icon">🖥️</div>
+        <div class="title">Csak webes felület</div>
+        <div class="desc">A közműtérkép és az egyeztetési workflow asztali böngészőre optimalizált. A Lechner saját dokumentációja is elismeri: „nem mobilbarát".</div>
+      </div>
+      <div class="card">
+        <div class="icon">📍</div>
+        <div class="title">Terepi használat igénye</div>
+        <div class="desc">A felhasználók 70%-a helyszíni munkát végez — építési területen, tervegyeztetésen, közműfeltárásnál. Pont ott kellene az adat, ahol nincs laptop.</div>
+      </div>
+      <div class="card">
+        <div class="icon">⏰</div>
+        <div class="title">Határidők figyelése</div>
+        <div class="desc">A 8+22 napos nyilatkozattételi határidő elmulasztása jogvesztő. Nincs push értesítés, nincs automatikus emlékeztető — minden manuális ellenőrzés.</div>
+      </div>
+      <div class="card">
+        <div class="icon">🔐</div>
+        <div class="title">Ügyfélkapu+ frusztrációja</div>
+        <div class="desc">Mobil böngészőből az Ügyfélkapu+ bejelentkezés szinte használhatatlan. Nincs biometrikus gyorsbelépés, minden munkamenet újra hitelesítést igényel.</div>
+      </div>
+    </div>
+
+    <h3>Piaci helyzet</h3>
+    <div class="card-grid cols-4">
+      <div class="stat-card"><div class="num">250K+</div><div class="unit">kérelem feldolgozva</div><div class="label">2017 óta összesen</div></div>
+      <div class="stat-card"><div class="num">15K</div><div class="unit">Ft / kérelem</div><div class="label">Rendszerhasználati díj</div></div>
+      <div class="stat-card"><div class="num">16K</div><div class="unit">E-napló felhasználó</div><div class="label">Potenciális célcsoport</div></div>
+      <div class="stat-card"><div class="num">3 200</div><div class="unit">település</div><div class="label">Lefedettség</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02. MEGOLDÁS -->
+<section class="section" id="megoldas">
+  <div class="section-inner fade-in">
+    <div class="section-num">02 — MEGOLDÁS</div>
+    <h2>Öt modul, amely <span class="accent">átalakítja</span> a terepi munkát</h2>
+    <p>A mobilalkalmazás nem egyszerűen a weboldal átméretezése — hanem a terepi munkafolyamatok natív támogatása, AR vizualizációval, offline képességgel és intelligens funkciókkal.</p>
+    <div class="divider"></div>
+
+    <div class="card-grid cols-3">
+      <div class="card" style="border-left:3px solid var(--primary)">
+        <div class="icon">🗺️</div>
+        <div class="title">Interaktív közműtérkép</div>
+        <div class="desc">GPS-alapú automatikus pozícionálás, szakági rétegek (gáz/víz/csatorna/elektromos/telekom) egyenkénti kapcsolása, offline térkép cache, helyrajzi szám overlay.</div>
+        <div class="tag tag-high">Magas prioritás</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--purple)">
+        <div class="icon">📱</div>
+        <div class="title">AR kiterjesztett valóság</div>
+        <div class="desc">Kamerán keresztüli vezetékvizualizáció, színkódolt mélység/átmérő adat, baleseti figyelmeztetés nagynyomású vezetékek védőtávolságán belül.</div>
+        <div class="tag tag-high">Differenciátor</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--accent)">
+        <div class="icon">📋</div>
+        <div class="title">Mobil közműegyeztetés</div>
+        <div class="desc">Kérelem indítás és dokumentumfeltöltés mobilról, push értesítések, digitális aláírás (Ügyfélkapu+/DÁP), helyszíni hiánypótlás: fotó → annotálás → beküldés.</div>
+        <div class="tag tag-high">Magas prioritás</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--green)">
+        <div class="icon">🔧</div>
+        <div class="title">Terepi munkatámogatás</div>
+        <div class="desc">Geotag-elt fotódokumentáció időbélyeggel, rajzolás a térképen (szabadkézi, poligon), csapat megosztás, EOV ↔ WGS84 koordináta-konverzió.</div>
+        <div class="tag tag-medium">Közepes prioritás</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--gas)">
+        <div class="icon">🤖</div>
+        <div class="title">Intelligens funkciók</div>
+        <div class="desc">AI-alapú ütközésvizsgálat tervezett nyomvonalra, GPS-alapú automatikus üzemeltetői azonosítás, határidő-naptár (8+22 nap auto-számítás).</div>
+        <div class="tag tag-medium">Közepes prioritás</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--water)">
+        <div class="icon">📊</div>
+        <div class="title">Adat API</div>
+        <div class="desc">Vektor közműadat export (DXF, GeoJSON), BIM/CAD integráció, önkormányzati analitikai dashboard — anonimizált használati adatok településfejlesztési döntéstámogatáshoz.</div>
+        <div class="tag tag-medium">Közepes prioritás</div>
+      </div>
+    </div>
+
+    <h3>Célcsoportok és fizetési hajlandóság</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Célcsoport</th><th>Létszám</th><th>Használat</th><th>Fizetési hajlandóság</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">Tervezők (kamarai tagok)</td><td>5 000+</td><td>Napi</td><td style="color:var(--green);font-weight:600">Magas</td></tr>
+          <tr><td class="highlight">Kivitelezők (e-napló)</td><td>~16 000</td><td>Heti</td><td style="color:var(--accent);font-weight:600">Közepes</td></tr>
+          <tr><td class="highlight">Közműüzemeltetők</td><td>200–500 cég</td><td>Napi</td><td style="color:var(--green);font-weight:600">Magas</td></tr>
+          <tr><td class="highlight">Magánépíttetők</td><td>~30 000/év</td><td>Alkalmi</td><td style="color:var(--gray);font-weight:600">Alacsony</td></tr>
+          <tr><td class="highlight">Hatóságok</td><td>~500 ügyintéző</td><td>Napi</td><td style="color:var(--gray-dark)">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 03. BPMN FOLYAMATOK -->
+<section class="section" id="bpmn" style="background:var(--surface)">
+  <div class="section-inner fade-in">
+    <div class="section-num">03 — ÜZLETI FOLYAMATOK</div>
+    <h2>Közműegyeztetés <span class="accent">BPMN</span> folyamatmodell</h2>
+    <p>A mobilalkalmazás a teljes közműegyeztetési életciklust lefedi — a kérelem indításától a nyilatkozat kiadásáig, beleértve a hiánypótlási alfolyamatot.</p>
+    <div class="divider"></div>
+
+    <h3>Főfolyamat — Közműnyilatkozat kérelem</h3>
+    <div class="bpmn-container">
+      <div class="bpmn-title">Kérelmezői folyamat — Mobil workflow</div>
+      <div class="mermaid">
+flowchart LR
+    A([📱 Alkalmazás\nmegnyitás]) --> B[/Ügyfélkapu+\nhitelesítés/]
+    B --> C{Kérelem\ntípusa?}
+    C -->|Általános| D[Terület\nkijelölés\n🗺️ GPS]
+    C -->|Sajátos| D
+    C -->|Állásfoglalás| D
+    D --> E[Automatikus\nüzemeltető-\nazonosítás]
+    E --> F[Dokumentum\nfeltöltés\n📄 PDF/DXF]
+    F --> G[Összegzés\nellenőrzés]
+    G --> H[/SimplePay\nfizetés\n💳/]
+    H --> I([✅ Kérelem\nbenyújtva])
+    I --> J{8 napon belül\nnyilatkozat?}
+    J -->|Igen, érintett| K[22 nap részletes\nnyilatkozatra]
+    J -->|Nem érintett| L[✓ Lezárt]
+    J -->|Hiánypótlás| M[📸 Helyszíni\nfotó + javítás]
+    M --> F
+    K --> N{Minden\nüzemeltető\nnyilatkozott?}
+    N -->|Igen| O([📋 Egyesített\nközműnyilatkozat\nkiadva])
+    N -->|Nem, vár| K
+
+    style A fill:#2E86C1,color:#fff,stroke:none
+    style I fill:#27AE60,color:#fff,stroke:none
+    style O fill:#27AE60,color:#fff,stroke:none
+    style H fill:#E67E22,color:#fff,stroke:none
+    style M fill:#E74C3C,color:#fff,stroke:none
+    style B fill:#1C2137,color:#F8F9FA,stroke:#2A3045
+    style C fill:#1C2137,color:#F8F9FA,stroke:#2A3045
+    style J fill:#1C2137,color:#F8F9FA,stroke:#2A3045
+    style N fill:#1C2137,color:#F8F9FA,stroke:#2A3045
+      </div>
+    </div>
+
+    <h3>Alfolyamat — Hiánypótlás a helyszínről</h3>
+    <div class="bpmn-container">
+      <div class="bpmn-title">Hiánypótlási workflow — Terepi forgatókönyv</div>
+      <div class="mermaid">
+flowchart LR
+    A([🔔 Push értesítés:\nhiánypótlás]) --> B[Üzemeltetői\nkérés megtekintése\n📖]
+    B --> C{Milyen\nhiánypótlás?}
+    C -->|Terv javítás| D[Javított DXF/PDF\nfeltöltés\n📄]
+    C -->|Helyszíni fotó| E[📸 Kamera\ngeotag-elt fotó]
+    C -->|Mindkettő| D
+    D --> F[Megjegyzés\naz üzemeltetőnek\n✏️]
+    E --> F
+    F --> G[/Beküldés\ndigitális aláírás/]
+    G --> H([✅ Hiánypótlás\nteljesítve])
+    H --> I[⏳ Üzemeltető\nfelülvizsgálat]
+    I --> J{Elfogadva?}
+    J -->|Igen| K([✓ Folyamat\ntovább])
+    J -->|Nem| A
+
+    style A fill:#E74C3C,color:#fff,stroke:none
+    style H fill:#27AE60,color:#fff,stroke:none
+    style K fill:#27AE60,color:#fff,stroke:none
+    style E fill:#2E86C1,color:#fff,stroke:none
+    style G fill:#E67E22,color:#fff,stroke:none
+      </div>
+    </div>
+
+    <h3>Értesítési és határidő-kezelés</h3>
+    <div class="bpmn-container">
+      <div class="bpmn-title">Push értesítési rendszer — Automatikus határidő-figyelés</div>
+      <div class="mermaid">
+flowchart LR
+    A([📋 Kérelem\nbenyújtva]) --> B[⏱️ Határidő-\nszámítás indul]
+    B --> C[8 napos\nérintettségi\nszakasz]
+    C --> D{3 nap\nhátralékos?}
+    D -->|Igen| E[🔔 Push:\nHamarosan lejár!]
+    D -->|Nem| F[Csendben\nfigyelés]
+    F --> D
+    C --> G{Érintettség\nbeérkezett?}
+    G -->|Igen| H[22 napos\nnyilatkozati\nszakasz]
+    G -->|Hiánypótlás| I[🔴 Push:\nHiánypótlás!\n30 nap]
+    H --> J{5 nap\nhátralékos?}
+    J -->|Igen| K[🟡 Push:\nNyilatkozat\nhamarosan lejár]
+    J -->|Nem| L[Figyelés]
+    L --> J
+    H --> M{Nyilatkozat\nbeérkezett?}
+    M -->|Igen| N[🟢 Push:\nÚj nyilatkozat!]
+    M -->|Mind kész| O([✅ Push:\nLezárt!])
+
+    style A fill:#2E86C1,color:#fff,stroke:none
+    style O fill:#27AE60,color:#fff,stroke:none
+    style E fill:#F39C12,color:#fff,stroke:none
+    style I fill:#E74C3C,color:#fff,stroke:none
+    style K fill:#F39C12,color:#fff,stroke:none
+    style N fill:#27AE60,color:#fff,stroke:none
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04. WIREFRAME -->
+<section class="section wireframe-section" id="wireframe">
+  <div class="section-inner fade-in">
+    <div class="section-num">04 — PROTOTÍPUS</div>
+    <div class="wireframe-header">
+      <h2>Interaktív <span class="accent">wireframe</span> prototípus</h2>
+      <p style="margin:0 auto">22 képernyő, teljes felhasználói journey — onboardingtól a közműnyilatkozat letöltéséig. Az alábbi mockupok a főbb képernyőket mutatják be.</p>
+    </div>
+    <div class="divider" style="margin:24px auto"></div>
+
+    <!-- Screen 1: Home Dashboard -->
+    <div class="phone-showcase" style="margin-bottom:60px">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+          <div class="phone-status"><span>9:41</span><span>5G 🔋</span></div>
+          <div class="phone-content" style="padding:12px 16px;overflow-y:auto">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div><div style="font-size:11px;color:var(--gray)">Üdvözöljük</div><div style="font-size:17px;font-weight:700">E-Közmű Mobil</div></div>
+              <div style="position:relative;font-size:16px">🔔<div style="position:absolute;top:-2px;right:-2px;width:7px;height:7px;background:var(--red);border-radius:50%"></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:22px">🗺️</div><div style="font-size:12px;font-weight:600;margin-top:4px">Közműtérkép</div><div style="font-size:10px;color:var(--primary);margin-top:2px">GPS-alapú</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:22px">📱</div><div style="font-size:12px;font-weight:600;margin-top:4px">AR Mód</div><div style="font-size:10px;color:var(--purple);margin-top:2px">Kamera nézet</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:22px">📋</div><div style="font-size:12px;font-weight:600;margin-top:4px">Új egyeztetés</div><div style="font-size:10px;color:var(--accent);margin-top:2px">Kérelem indítás</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px"><div style="font-size:22px">📂</div><div style="font-size:12px;font-weight:600;margin-top:4px">Ügyeim</div><div style="font-size:10px;color:var(--green);margin-top:2px">3 aktív</div></div>
+            </div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:8px">Aktív ügyek</div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;font-weight:600">EK-2026-04821</div><div style="font-size:10px;color:var(--gray)">Közműnyilatkozat</div></div><div style="font-size:10px;color:var(--accent-light);font-weight:600">Nyilatkozatra vár</div></div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;font-weight:600">EK-2026-04756</div><div style="font-size:10px;color:var(--gray)">Közmű-állásfoglalás</div></div><div style="font-size:10px;color:var(--red);font-weight:600">Hiánypótlás</div></div>
+            <div style="background:#E67E2215;border:1px solid #E67E2240;border-radius:10px;padding:10px;margin-top:10px"><div style="font-size:11px;font-weight:600;color:var(--accent)">⚠️ Hiánypótlási határidő</div><div style="font-size:10px;color:var(--gray);margin-top:3px">EK-04756 — Még 12 nap</div></div>
+          </div>
+          <div class="phone-tab-bar">
+            <div class="phone-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Főoldal</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Térkép</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>AR</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Ügyeim</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <div class="hero-badge" style="margin-bottom:16px">Főoldal</div>
+        <h4>Dashboard — Egy pillantás alatt</h4>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px">A főoldal azonnali áttekintést ad az aktív ügyekről, figyelmeztetésekről, és gyors hozzáférést biztosít a legfontosabb funkciókhoz.</p>
+        <ul class="feature-list">
+          <li>4 gyorselérési tile: Térkép, AR, Egyeztetés, Ügyeim</li>
+          <li>Aktív ügyek listája státuszjelzéssel</li>
+          <li>Push értesítés badge és figyelmeztetési kártyák</li>
+          <li>Határidő-figyelmeztetések kiemelve</li>
+          <li>Egy koppintásos navigáció minden funkcióhoz</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Screen 2: Map -->
+    <div class="phone-showcase" style="margin-bottom:60px;flex-direction:row-reverse">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+          <div class="phone-status"><span>9:41</span><span>5G 🔋</span></div>
+          <div class="phone-content" style="position:relative;background:linear-gradient(135deg,#1a2a1a 0%,#1a3a2a 50%,#152515 100%)">
+            <div style="position:absolute;top:20%;left:0;right:0;height:14px;background:rgba(80,80,80,0.5);transform:rotate(-5deg)"></div>
+            <div style="position:absolute;top:0;bottom:0;left:38%;width:10px;background:rgba(80,80,80,0.5);transform:rotate(8deg)"></div>
+            <div style="position:absolute;top:58%;left:0;right:0;height:16px;background:rgba(80,80,80,0.4);transform:rotate(2deg)"></div>
+            <div style="position:absolute;top:20%;left:5%;width:65%;height:3px;background:var(--gas);opacity:0.8;transform:rotate(-2deg);box-shadow:0 0 8px #F1C40F50"></div>
+            <div style="position:absolute;top:55%;left:2%;width:90%;height:3px;background:var(--water);opacity:0.8;box-shadow:0 0 8px #3498DB50"></div>
+            <div style="position:absolute;top:0;bottom:0;left:70%;width:3px;background:var(--electric);opacity:0.7;box-shadow:0 0 8px #E74C3C50"></div>
+            <div style="position:absolute;top:45%;left:48%;transform:translate(-50%,-50%)">
+              <div style="width:16px;height:16px;border-radius:50%;background:#2E86C140;border:2px solid var(--primary)">
+                <div style="width:6px;height:6px;border-radius:50%;background:var(--primary);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+              </div>
+            </div>
+            <div style="position:absolute;top:8px;left:10px;right:10px;background:var(--card);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:6px;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.4)">
+              <span style="font-size:12px">🔍</span><span style="font-size:11px;color:var(--gray)">Cím vagy HRSZ keresés...</span>
+            </div>
+            <div style="position:absolute;top:52px;right:10px;display:flex;flex-direction:column;gap:6px">
+              <div style="width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3)">📑</div>
+              <div style="width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3)">📍</div>
+              <div style="width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3)">📏</div>
+            </div>
+            <div style="position:absolute;bottom:6px;left:10px;right:10px;background:var(--card);border-radius:12px;padding:10px 12px;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,0.4)">
+              <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px"><span style="font-weight:600">Budapest, XI. ker.</span><span style="color:var(--gray)">HRSZ: 4523/1</span></div>
+              <div style="display:flex;gap:4px">
+                <span style="font-size:9px;padding:2px 6px;border-radius:4px;background:#F1C40F20;color:var(--gas);font-weight:600">Gáz</span>
+                <span style="font-size:9px;padding:2px 6px;border-radius:4px;background:#3498DB20;color:var(--water);font-weight:600">Víz</span>
+                <span style="font-size:9px;padding:2px 6px;border-radius:4px;background:#E74C3C20;color:var(--electric);font-weight:600">Elektromos</span>
+              </div>
+            </div>
+          </div>
+          <div class="phone-tab-bar">
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Főoldal</div>
+            <div class="phone-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Térkép</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>AR</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Ügyeim</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <div class="hero-badge" style="margin-bottom:16px">Közműtérkép</div>
+        <h4>Interaktív térkép — Terepi navigáció</h4>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px">GPS-alapú automatikus pozícionálás, szakági rétegek egyenkénti kapcsolásával. A helyszínen azonnal látja, milyen vezetékek futnak a lába alatt.</p>
+        <ul class="feature-list">
+          <li>5 szakági réteg: gáz, víz, csatorna, elektromos, telekom</li>
+          <li>Rétegenkénti ki/bekapcsolás egyérintéssel</li>
+          <li>Helyrajzi szám (HRSZ) overlay és kataszteri alaptérkép</li>
+          <li>Cím- és HRSZ-keresés korábbi előzményekkel</li>
+          <li>Offline térkép cache — letöltés Wi-Fi-n, használat terepen</li>
+          <li>Vezetékre koppintás → részletes műszaki adatlap</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Screen 3: AR Mode -->
+    <div class="phone-showcase" style="margin-bottom:60px">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+          <div class="phone-status"><span>9:41</span><span>5G 🔋</span></div>
+          <div class="phone-content" style="position:relative;background:linear-gradient(180deg,#4a6741 0%,#5a7a50 20%,#6b8b60 40%,#8a7a60 60%,#7a6a50 80%,#5a5040 100%)">
+            <div style="position:absolute;top:35%;left:20%;right:20%;bottom:0;background:rgba(100,100,100,0.3);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)"></div>
+            <svg style="position:absolute;inset:0;z-index:2" viewBox="0 0 280 460">
+              <path d="M 30 400 Q 100 280 140 240 Q 180 200 250 160" stroke="#F1C40F" stroke-width="5" fill="none" stroke-dasharray="10 5" opacity="0.85"/>
+              <circle cx="140" cy="240" r="6" fill="#F1C40F" opacity="0.9"/>
+              <path d="M 0 350 Q 80 310 140 300 Q 200 290 280 270" stroke="#3498DB" stroke-width="4" fill="none" opacity="0.8"/>
+              <path d="M 210 420 L 210 140" stroke="#E74C3C" stroke-width="3.5" fill="none" stroke-dasharray="7 3" opacity="0.7"/>
+            </svg>
+            <div style="position:absolute;top:32%;left:30%;z-index:5;background:rgba(20,25,41,0.92);border-radius:8px;padding:7px 10px;border:1px solid #F1C40F60;font-size:10px">
+              <div style="font-weight:700;color:var(--gas)">🟡 Gáz — NKP</div>
+              <div style="color:var(--gray);margin-top:2px">⌀ 160mm PE</div>
+              <div style="color:var(--gray)">Mélység: ~1.2m</div>
+              <div style="color:var(--gray)">Üzem.: FŐGÁZ Kft.</div>
+            </div>
+            <div style="position:absolute;top:0;left:0;right:0;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,rgba(10,14,26,0.8) 0%,transparent 100%);z-index:10">
+              <span style="font-size:12px;font-weight:700">AR Mód</span>
+              <div style="display:flex;gap:4px">
+                <span style="font-size:8px;padding:2px 5px;border-radius:4px;background:#F1C40F25;color:var(--gas);font-weight:600">Gáz</span>
+                <span style="font-size:8px;padding:2px 5px;border-radius:4px;background:#3498DB25;color:var(--water);font-weight:600">Víz</span>
+                <span style="font-size:8px;padding:2px 5px;border-radius:4px;background:#E74C3C25;color:var(--electric);font-weight:600">Áram</span>
+              </div>
+            </div>
+            <div style="position:absolute;bottom:50px;left:10px;right:10px;z-index:10;background:rgba(231,76,60,0.15);border:1px solid #E74C3C60;border-radius:10px;padding:8px 10px">
+              <div style="font-size:10px;font-weight:700;color:var(--red)">⚠️ Védőtávolság figyelmeztetés</div>
+              <div style="font-size:9px;color:var(--gray);margin-top:2px">Gázvezeték 2.5m-en belül. Kézi ásás kötelező!</div>
+            </div>
+            <div style="position:absolute;bottom:10px;left:10px;right:10px;z-index:10;display:flex;gap:6px">
+              <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center;font-size:10px;font-weight:600">📸 Fénykép</div>
+              <div style="flex:1;background:var(--primary);border-radius:8px;padding:8px;text-align:center;font-size:10px;font-weight:600">📍 Mérés</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <div class="hero-badge" style="margin-bottom:16px;background:var(--accent-glow);border-color:#E67E2240;color:var(--accent-light)">🏆 Differenciátor</div>
+        <h4>AR Mód — A láthatatlan láthatóvá tétele</h4>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px">A kamera képére rávetített közművezetékek forradalmasítják a terepi munkát. Azonnal látja, mit rejt a föld alatti infrastruktúra.</p>
+        <ul class="feature-list">
+          <li>Valós idejű vezetékvizualizáció a kamerán keresztül</li>
+          <li>Színkódolt szakágak azonos jelöléssel mint a térképen</li>
+          <li>Rákoppintás → műszaki adat (átmérő, anyag, mélység)</li>
+          <li>Automatikus védőtávolság-figyelmeztetés nagynyomású vezetékeknél</li>
+          <li>Geotag-elt fényképkészítés — dokumentált feltárás</li>
+          <li>ARKit (iOS) / ARCore (Android) natív integráció</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Screen 4: Közműegyeztetés wizard -->
+    <div class="phone-showcase" style="margin-bottom:60px;flex-direction:row-reverse">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+          <div class="phone-status"><span>9:41</span><span>5G 🔋</span></div>
+          <div class="phone-content" style="padding:12px 16px;overflow-y:auto">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <span style="font-size:14px;color:var(--gray)">‹</span>
+              <span style="font-size:14px;font-weight:700">Új közműegyeztetés</span>
+            </div>
+            <!-- Progress bar -->
+            <div style="display:flex;gap:3px;margin-bottom:14px">
+              <div style="flex:1"><div style="height:3px;background:var(--primary);border-radius:2px"></div><div style="font-size:8px;color:var(--primary);text-align:center;margin-top:3px">Típus</div></div>
+              <div style="flex:1"><div style="height:3px;background:var(--primary);border-radius:2px"></div><div style="font-size:8px;color:var(--primary);text-align:center;margin-top:3px">Terület</div></div>
+              <div style="flex:1"><div style="height:3px;background:var(--border);border-radius:2px"></div><div style="font-size:8px;color:var(--gray);text-align:center;margin-top:3px">Doksi</div></div>
+              <div style="flex:1"><div style="height:3px;background:var(--border);border-radius:2px"></div><div style="font-size:8px;color:var(--gray);text-align:center;margin-top:3px">Összegzés</div></div>
+            </div>
+            <div style="font-size:12px;font-weight:600;margin-bottom:10px">Terület kijelölése</div>
+            <!-- Mini map -->
+            <div style="height:110px;background:linear-gradient(135deg,#1a2a1a,#1a3a2a);border-radius:10px;border:1px solid var(--border);position:relative;margin-bottom:10px;overflow:hidden">
+              <div style="position:absolute;top:22%;left:18%;width:58%;height:54%;border:2px dashed var(--primary);border-radius:4px;background:#2E86C110">
+                <div style="position:absolute;top:-4px;left:-4px;width:8px;height:8px;background:var(--primary);border-radius:50%"></div>
+                <div style="position:absolute;top:-4px;right:-4px;width:8px;height:8px;background:var(--primary);border-radius:50%"></div>
+                <div style="position:absolute;bottom:-4px;left:-4px;width:8px;height:8px;background:var(--primary);border-radius:50%"></div>
+                <div style="position:absolute;bottom:-4px;right:-4px;width:8px;height:8px;background:var(--primary);border-radius:50%"></div>
+              </div>
+            </div>
+            <div style="background:var(--card);border-radius:8px;border:1px solid var(--border);padding:8px 10px;margin-bottom:6px"><div style="font-size:9px;color:var(--gray)">Település</div><div style="font-size:12px">Budapest</div></div>
+            <div style="background:var(--card);border-radius:8px;border:1px solid var(--border);padding:8px 10px;margin-bottom:10px"><div style="font-size:9px;color:var(--gray)">Helyrajzi szám</div><div style="font-size:12px">4523/1</div></div>
+            <div style="font-size:11px;font-weight:600;margin-bottom:6px">Érintett üzemeltetők (automatikus):</div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:12px">
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:14px;border-radius:3px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:9px">✓</div><span style="font-size:11px">FŐGÁZ Kft. — Gáz</span></div>
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:14px;border-radius:3px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:9px">✓</div><span style="font-size:11px">Fővárosi Vízművek — Víz/Csatorna</span></div>
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:14px;border-radius:3px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:9px">✓</div><span style="font-size:11px">ELMŰ-ÉMÁSZ — Elektromos</span></div>
+              <div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:14px;border-radius:3px;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:9px">✓</div><span style="font-size:11px">Magyar Telekom — Telekom</span></div>
+            </div>
+            <div style="background:var(--primary);border-radius:10px;padding:11px;text-align:center;font-size:13px;font-weight:600">Tovább →</div>
+          </div>
+          <div class="phone-tab-bar">
+            <div class="phone-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Főoldal</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Térkép</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>AR</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Ügyeim</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <div class="hero-badge" style="margin-bottom:16px;background:var(--accent-glow);border-color:#E67E2240;color:var(--accent-light)">📋 Egyeztetés</div>
+        <h4>4 lépéses wizard — Kérelem a zsebből</h4>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px">A közműegyeztetés teljes folyamata 4 lépésben, mobilról indítható — nem kell többé laptopot vinni a helyszínre.</p>
+        <ul class="feature-list">
+          <li>1. lépés: Kérelem típusa (nyilatkozat / állásfoglalás)</li>
+          <li>2. lépés: Terület kijelölése térképen + HRSZ bevitel</li>
+          <li>3. lépés: Dokumentumfeltöltés (PDF, DXF, JPG) + helyszíni fotó geotag-gel</li>
+          <li>4. lépés: Összegzés, figyelmeztetések, SimplePay fizetés</li>
+          <li>Automatikus üzemeltetői azonosítás a terület alapján</li>
+          <li>EOV georeferált kép validáció — hiánypótlás-megelőzés</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Screen 5: SimplePay fizetés -->
+    <div class="phone-showcase" style="margin-bottom:60px">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+          <div class="phone-status"><span>9:41</span><span>5G 🔋</span></div>
+          <div class="phone-content" style="padding:12px 16px;overflow-y:auto">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <span style="font-size:14px;color:var(--gray)">‹</span>
+              <span style="font-size:14px;font-weight:700">Összegzés és fizetés</span>
+            </div>
+            <!-- Progress bar full -->
+            <div style="display:flex;gap:3px;margin-bottom:14px">
+              <div style="flex:1"><div style="height:3px;background:var(--primary);border-radius:2px"></div></div>
+              <div style="flex:1"><div style="height:3px;background:var(--primary);border-radius:2px"></div></div>
+              <div style="flex:1"><div style="height:3px;background:var(--primary);border-radius:2px"></div></div>
+              <div style="flex:1"><div style="height:3px;background:var(--primary);border-radius:2px"></div></div>
+            </div>
+            <!-- Summary -->
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px">
+              <div style="font-size:11px;font-weight:600;margin-bottom:6px">Kérelem adatai</div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-size:10px;color:var(--gray)">Típus</span><span style="font-size:10px;font-weight:500">Közműnyilatkozat</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-size:10px;color:var(--gray)">Helyszín</span><span style="font-size:10px;font-weight:500">Bp. XI., 4523/1</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-size:10px;color:var(--gray)">Üzemeltetők</span><span style="font-size:10px;font-weight:500">4 érintett</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0"><span style="font-size:10px;color:var(--gray)">Dokumentumok</span><span style="font-size:10px;font-weight:500">3 fájl (9.1 MB)</span></div>
+            </div>
+            <!-- Warning -->
+            <div style="background:#E67E2210;border:1px solid #E67E2230;border-radius:8px;padding:8px 10px;margin-bottom:8px">
+              <div style="font-size:10px;color:var(--accent);font-weight:600">⚠️ Figyelmeztetés</div>
+              <div style="font-size:9px;color:var(--gray);margin-top:2px">A helyszinrajz_foto.jpg nem georeferált.</div>
+            </div>
+            <!-- Payment -->
+            <div style="background:#2E86C108;border:1px solid #2E86C130;border-radius:10px;padding:10px;margin-bottom:8px">
+              <div style="font-size:11px;font-weight:600;margin-bottom:8px">Fizetés — SimplePay</div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-size:10px;color:var(--gray)">Rendszerhasználati díj</span><span style="font-size:10px">15.000 Ft</span></div>
+              <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span style="font-size:10px;color:var(--gray)">ÁFA (27%)</span><span style="font-size:10px">4.050 Ft</span></div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0;margin-top:4px"><span style="font-size:12px;font-weight:700">Összesen</span><span style="font-size:12px;font-weight:700;color:var(--accent)">19.050 Ft</span></div>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <div style="flex:1;background:var(--card);border:1.5px solid var(--primary);border-radius:8px;padding:8px;display:flex;align-items:center;gap:6px"><span style="font-size:14px">💳</span><div><div style="font-size:10px;font-weight:500">•••• 4821</div><div style="font-size:8px;color:var(--gray)">Mentett kártya</div></div></div>
+                <div style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:center;gap:4px"><span style="font-size:12px">➕</span><span style="font-size:10px;color:var(--gray)">Új kártya</span></div>
+              </div>
+            </div>
+            <!-- Checkbox -->
+            <div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:10px">
+              <div style="width:14px;height:14px;border-radius:3px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:9px;color:#fff">✓</div>
+              <span style="font-size:9px;color:var(--gray);line-height:1.4">Elfogadom az e-közmű ÁSZF-et és az adatkezelési tájékoztatót.</span>
+            </div>
+            <div style="background:var(--accent);border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:700">💳 Fizetés és beküldés — 19.050 Ft</div>
+          </div>
+          <div class="phone-tab-bar">
+            <div class="phone-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Főoldal</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Térkép</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>AR</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Ügyeim</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <div class="hero-badge" style="margin-bottom:16px">💳 Fizetés</div>
+        <h4>SimplePay integráció — Azonnali beküldés</h4>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px">A 4. lépésben a felhasználó áttekinti a kérelem adatait, és a meglévő SimplePay integrációval azonnal fizet — nincs szükség utalásra vagy számlabemutatásra.</p>
+        <ul class="feature-list">
+          <li>Kérelem összegzés minden adattal (típus, helyszín, üzemeltetők, dokumentumok)</li>
+          <li>Automatikus figyelmeztetés hiánypótlás-kockázatnál (pl. nem georeferált kép)</li>
+          <li>SimplePay fizetés mentett vagy új bankkártyával</li>
+          <li>Rendszerhasználati díj: 15.000 Ft / 45.000 Ft (jogszabályi díjtétel)</li>
+          <li>ÁSZF és adatkezelési elfogadás + visszavonási tájékoztató</li>
+          <li>Sikeres fizetés → ügyazonosító + tranzakció szám + push értesítés</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Screen 6: Hiánypótlás -->
+    <div class="phone-showcase" style="margin-bottom:60px;flex-direction:row-reverse">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-inner"></div></div>
+          <div class="phone-status"><span>9:41</span><span>5G 🔋</span></div>
+          <div class="phone-content" style="padding:12px 16px;overflow-y:auto">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <span style="font-size:14px;color:var(--gray)">‹</span>
+              <div><div style="font-size:14px;font-weight:700">Hiánypótlás</div><div style="font-size:10px;color:var(--gray)">EK-2026-04756</div></div>
+            </div>
+            <!-- Urgency -->
+            <div style="background:#E74C3C15;border:1px solid #E74C3C40;border-radius:10px;padding:10px;margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700;color:var(--red)">⏰ Határidő: 12 nap</span><span style="font-size:10px;color:var(--gray)">2026.02.24-ig</span></div>
+              <div style="font-size:9px;color:var(--gray);margin-top:3px">30 napon belüli teljesítés kötelező, különben a kérelem megszűnik.</div>
+            </div>
+            <!-- Operator request -->
+            <div style="font-size:11px;font-weight:600;margin-bottom:6px">E.ON kérése</div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="font-size:14px">⚡</span><div><div style="font-size:11px;font-weight:600">ELMŰ-ÉMÁSZ Hálózati Kft.</div><div style="font-size:9px;color:var(--gray)">Tóth Anna — 2026.02.06</div></div></div>
+              <div style="background:var(--bg);border-radius:6px;padding:8px;font-size:10px;color:var(--gray);font-style:italic;line-height:1.4">„Kérjük a feszültségszinteket és hálózat-típusokat egyértelműen ábrázolni. A DXF-ben külön rétegeken feltüntetni."</div>
+            </div>
+            <!-- Upload -->
+            <div style="font-size:11px;font-weight:600;margin-bottom:6px">Válasz feltöltése</div>
+            <div style="border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;margin-bottom:8px">
+              <div style="font-size:16px;color:var(--primary);margin-bottom:4px">☁️</div>
+              <div style="font-size:11px">Javított tervrajz feltöltése</div>
+              <div style="font-size:9px;color:var(--gray);margin-top:2px">PDF, DXF (rétegkiosztással)</div>
+            </div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;font-size:11px;margin-bottom:8px">📸 Helyszíni fotó csatolása</div>
+            <div style="background:var(--card);border-radius:8px;border:1px solid var(--border);padding:8px 10px;margin-bottom:10px"><div style="font-size:9px;color:var(--gray);margin-bottom:2px">Megjegyzés az üzemeltetőnek</div><div style="font-size:10px;color:var(--gray-dark);font-style:italic">Írjon ide üzenetet...</div></div>
+            <div style="background:var(--primary);border-radius:10px;padding:11px;text-align:center;font-size:12px;font-weight:600">Hiánypótlás beküldése →</div>
+          </div>
+          <div class="phone-tab-bar">
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Főoldal</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Térkép</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>AR</div>
+            <div class="phone-tab active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Ügyeim</div>
+            <div class="phone-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-desc">
+        <div class="hero-badge" style="margin-bottom:16px;background:#E74C3C20;border-color:#E74C3C40;color:var(--red)">⚠️ Hiánypótlás</div>
+        <h4>Terepi hiánypótlás — Azonnali válasz</h4>
+        <p style="font-size:13px;color:var(--gray);margin-bottom:16px">A hiánypótlási kérés push értesítésként érkezik. A tervező a helyszínen azonnal elkészítheti a javított tervrajzot, fotóval kiegészítve visszaküldi — nem kell irodába visszamenni.</p>
+        <ul class="feature-list">
+          <li>Push értesítés hiánypótlási felszólításról</li>
+          <li>Üzemeltető kérésének pontos szövege + diszpécser elérhetőség</li>
+          <li>Határidő számláló (30 nap, figyelmeztetés 3/5 nappal előtte)</li>
+          <li>Javított dokumentum feltöltés (PDF, DXF rétegkiosztással)</li>
+          <li>Helyszíni fotó geotag-gel — bizonyíték a helyszíni állapotról</li>
+          <li>Szöveges megjegyzés az üzemeltetőnek</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Wireframe summary -->
+    <div style="text-align:center;margin-top:40px">
+      <h3 style="margin-bottom:16px">Teljes interaktív prototípus — 22 képernyő</h3>
+      <p class="wide" style="margin:0 auto 24px;text-align:center;max-width:700px">A fenti mockupok mellett a teljes interaktív wireframe React komponensként is elérhető: onboarding (3 lépés), bejelentkezés (Ügyfélkapu+/DÁP), főoldal, térkép, AR, egyeztetés wizard, ügykezelés, hiánypótlás, PDF előnézet, értesítések, offline térképek, üres és hiba állapotok — kattintható navigációval.</p>
+      <div class="card-grid cols-4" style="text-align:center">
+        <div class="stat-card"><div class="num" style="font-size:28px">4</div><div class="label">Onboarding + Login</div></div>
+        <div class="stat-card"><div class="num" style="font-size:28px">7</div><div class="label">Fő képernyők</div></div>
+        <div class="stat-card"><div class="num" style="font-size:28px">8</div><div class="label">Workflow lépések</div></div>
+        <div class="stat-card"><div class="num" style="font-size:28px">3</div><div class="label">Állapot képernyők</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05. ÜZLETI MODELL -->
+<section class="section" id="uzleti-modell">
+  <div class="section-inner fade-in">
+    <div class="section-num">05 — ÜZLETI MODELL</div>
+    <h2>Freemium modell, <span class="accent">hat bevételi</span> forrással</h2>
+    <p>A mobilalkalmazás nem kannibalizálja a meglévő webes bevételt — új csatornát és új bevételi forrásokat teremt a meglévő jogszabályi monopólium kihasználásával.</p>
+    <div class="divider"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bevételi forrás</th><th>Díjszabás</th><th>Célcsoport</th><th>Éves potenciál</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">1. Freemium alap</td><td>Ingyenes</td><td>Minden felhasználó</td><td style="color:var(--gray)">Piaci penetráció</td></tr>
+          <tr><td class="highlight">2. Mobil közműegyeztetés</td><td class="money">15 000–45 000 Ft / kérelem</td><td>Tervezők, kivitelezők</td><td class="money">~562M Ft *</td></tr>
+          <tr><td class="highlight">3. AR Premium csomag</td><td class="money">2 990 Ft/hó · 24 990 Ft/év</td><td>Tervezők, kivitelezők</td><td class="money">~25M Ft</td></tr>
+          <tr><td class="highlight">4. Enterprise licenc</td><td class="money">99 000–499 000 Ft/hó</td><td>Közműüzemeltetők</td><td class="money">~120M Ft</td></tr>
+          <tr><td class="highlight">5. Adat API tranzakciók</td><td class="money">5 000–15 000 Ft / export</td><td>Tervező irodák, BIM</td><td class="money">~50M Ft</td></tr>
+          <tr><td class="highlight">6. Önkormányzati analitika</td><td class="money">Egyedi árazás</td><td>Települések</td><td class="money">Skálázható</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:var(--gray-dark);margin-top:8px">* A közműegyeztetési díj meglévő, jogszabályban rögzített bevétel — a mobilalkalmazás ezt csatornán keresztül realizálja.</p>
+
+    <h3>24 hónapos bevételi projekció — ÚJ bevételek</h3>
+    <div class="card-grid cols-4" style="margin-top:20px">
+      <div class="stat-card" style="border-top:3px solid var(--purple)"><div class="num" style="color:var(--purple)">~25M</div><div class="unit">Ft / év</div><div class="label">AR Premium előfizetés</div></div>
+      <div class="stat-card" style="border-top:3px solid var(--accent)"><div class="num" style="color:var(--accent)">~120M</div><div class="unit">Ft / év</div><div class="label">Enterprise licencek</div></div>
+      <div class="stat-card" style="border-top:3px solid var(--water)"><div class="num" style="color:var(--water)">~50M</div><div class="unit">Ft / év</div><div class="label">Adat API tranzakciók</div></div>
+      <div class="stat-card" style="border-top:3px solid var(--green)"><div class="num" style="color:var(--green)">~195M</div><div class="unit">Ft / év</div><div class="label">Összesen ÚJ bevétel</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06. ÜTEMTERV -->
+<section class="section" id="utiterv" style="background:var(--surface)">
+  <div class="section-inner fade-in">
+    <div class="section-num">06 — MEGVALÓSÍTÁS</div>
+    <h2>Négy fázis, <span class="accent">24 hónap</span></h2>
+    <p>A fejlesztés iteratív megközelítéssel halad — az MVP-vel már 6 hónap után piaci tesztelés lehetséges. A teljes projekt becsült költsége: 190–310M Ft.</p>
+    <div class="divider"></div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="dot" style="border-color:var(--primary)"></div>
+        <div class="phase" style="color:var(--primary)">1. Fázis — 0–6 hónap</div>
+        <div class="title">MVP — Térkép + Ügykövetés</div>
+        <div class="detail">Interaktív közműtérkép GPS-szel és rétegkapcsolással. Ügyfélkapu+ bejelentkezés. Ügykövetés push értesítésekkel. Üzemeltető-kereső. Piaci validáció 100 tervezővel.</div>
+        <div class="cost">~40–60M Ft</div>
+      </div>
+      <div class="timeline-item">
+        <div class="dot" style="border-color:var(--accent)"></div>
+        <div class="phase" style="color:var(--accent)">2. Fázis — 6–12 hónap</div>
+        <div class="title">Mobil közműegyeztetés</div>
+        <div class="detail">Kérelem indítás és dokumentumfeltöltés mobilról. Digitális aláírás integráció (DÁP). Hiánypótlási workflow. Offline térkép cache. SimplePay fizetési integráció.</div>
+        <div class="cost">~50–80M Ft</div>
+      </div>
+      <div class="timeline-item">
+        <div class="dot" style="border-color:var(--purple)"></div>
+        <div class="phase" style="color:var(--purple)">3. Fázis — 12–18 hónap</div>
+        <div class="title">AR & Premium funkciók</div>
+        <div class="detail">AR kiterjesztett valóság mód (ARKit/ARCore). Terepi felmérés támogatás. Premium előfizetési modell bevezetése. Enterprise API az üzemeltetőknek.</div>
+        <div class="cost">~60–100M Ft</div>
+      </div>
+      <div class="timeline-item">
+        <div class="dot" style="border-color:var(--green)"></div>
+        <div class="phase" style="color:var(--green)">4. Fázis — 18–24 hónap</div>
+        <div class="title">AI & Analitika</div>
+        <div class="detail">AI ütközésvizsgálat tervezett nyomvonalakra. Intelligens űrlapkitöltés korábbi kérelmek alapján. Önkormányzati analitikai dashboard. BIM/CAD integráció.</div>
+        <div class="cost">~40–70M Ft</div>
+      </div>
+    </div>
+
+    <h3>Technikai architektúra</h3>
+    <div class="card-grid cols-3">
+      <div class="card"><div class="title" style="color:var(--primary)">Frontend</div><div class="desc">React Native / Flutter — 85% kód megosztás iOS és Android között. Mapbox GL Native térképmotor.</div></div>
+      <div class="card"><div class="title" style="color:var(--accent)">Backend</div><div class="desc">REST API a meglévő Java backendhez. GraphQL adapter a mobil lekérdezésekhez. Firebase push. OÉNY SSO.</div></div>
+      <div class="card"><div class="title" style="color:var(--green)">Integráció</div><div class="desc">WMS/WMTS közműtérkép. SimplePay fizetés. Ügyfélkapu+/DÁP OpenID Connect. EOV↔WGS84 (proj4js).</div></div>
+    </div>
+
+    <h3>Siker-KPI-k</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>KPI</th><th>Cél (6 hó)</th><th>Cél (12 hó)</th><th>Cél (24 hó)</th></tr></thead>
+        <tbody>
+          <tr><td class="highlight">Letöltések</td><td>10 000+</td><td>25 000+</td><td>40 000+</td></tr>
+          <tr><td class="highlight">MAU (havi aktív)</td><td>5 000+</td><td>12 000+</td><td>20 000+</td></tr>
+          <tr><td class="highlight">Mobil kérelem arány</td><td>—</td><td>30%+</td><td>50%+</td></tr>
+          <tr><td class="highlight">AR Premium konverzió</td><td>—</td><td>—</td><td>15%+</td></tr>
+          <tr><td class="highlight">App Store értékelés</td><td>4.0+</td><td>4.2+</td><td>4.5+</td></tr>
+          <tr><td class="highlight">Éves ÚJ bevétel</td><td>—</td><td>~50M Ft</td><td class="money">~195M Ft</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 07. VERSENYELŐNY + KOCKÁZATOK -->
+<section class="section" id="elonyok">
+  <div class="section-inner fade-in">
+    <div class="section-num">07 — VERSENYELŐNY & KOCKÁZATOK</div>
+    <h2>Miért <span class="accent">utolérhetetlen</span> ez a pozíció?</h2>
+    <div class="divider"></div>
+
+    <div class="usp-grid">
+      <div class="usp-card">
+        <div class="num">01</div>
+        <div class="icon">🏛️</div>
+        <div class="title">Jogszabályi monopólium</div>
+        <div class="desc">A közműegyeztetés kizárólag az e-közmű rendszeren keresztül végezhető (324/2013 Korm. rendelet). Versenytárs alkalmazás nem létezhet.</div>
+      </div>
+      <div class="usp-card">
+        <div class="num">02</div>
+        <div class="icon">👥</div>
+        <div class="title">Garantált felhasználói bázis</div>
+        <div class="desc">55 000 regisztrált felhasználó, akiknek nincs alternatívája. Nem kell piacot teremteni — a kereslet jogszabályi kötelezettségből fakad.</div>
+      </div>
+      <div class="usp-card">
+        <div class="num">03</div>
+        <div class="icon">📊</div>
+        <div class="title">Hiteles állami adatok</div>
+        <div class="desc">Kataszteri alaptérkép és közműüzemeltetői adatok — a piaci szereplők nem tudják ezt az adatminőséget megközelíteni.</div>
+      </div>
+      <div class="usp-card">
+        <div class="num">04</div>
+        <div class="icon">🔗</div>
+        <div class="title">Cross-sell potenciál</div>
+        <div class="desc">Integráció más Lechner szolgáltatásokkal (E-napló, HRSZ kereső, ÉTDR) — lehetőség egységes „Lechner Super App" építésére.</div>
+      </div>
+    </div>
+
+    <h3>Kockázatok és kezelésük</h3>
+    <div style="margin-top:16px">
+      <div class="risk-item">
+        <div><div class="risk-level risk-high">Magas</div></div>
+        <div class="risk-content">
+          <div class="title">Ügyfélkapu+ mobil integráció komplexitása</div>
+          <div class="mitigation">→ Korai koordináció a NISZ-szel, DÁP alternatíva tesztelése párhuzamosan</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div><div class="risk-level risk-high">Magas</div></div>
+        <div class="risk-content">
+          <div class="title">Közműtérkép-adat pontossága AR módban</div>
+          <div class="mitigation">→ GPS + manuális kalibrációs opció, jogi felelősségkorlátozás az AR módban</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div><div class="risk-level risk-medium">Közepes</div></div>
+        <div class="risk-content">
+          <div class="title">Offline szinkronizációs konfliktusok</div>
+          <div class="mitigation">→ Last-write-wins + manuális merge stratégia, konfliktusjelző UI</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div><div class="risk-level risk-medium">Közepes</div></div>
+        <div class="risk-content">
+          <div class="title">Alacsony adoptáció a célcsoportban</div>
+          <div class="mitigation">→ 100 fős tervezői pilot program, early adopter kedvezmények, kamarai partnerség</div>
+        </div>
+      </div>
+      <div class="risk-item">
+        <div><div class="risk-level risk-low">Alacsony</div></div>
+        <div class="risk-content">
+          <div class="title">Díjszabás jogszabályi változása</div>
+          <div class="mitigation">→ Moduláris árazási rendszer, gyors konfigurálhatóság</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08. KÖVETKEZŐ LÉPÉSEK -->
+<section class="section" id="kovetkezo">
+  <div class="section-inner fade-in" style="text-align:center">
+    <div class="section-num" style="text-align:center">08 — KÖVETKEZŐ LÉPÉSEK</div>
+    <h2>Javasolt <span class="accent">indulás</span></h2>
+    <div class="divider" style="margin:24px auto"></div>
+    <div class="card-grid cols-3" style="text-align:left">
+      <div class="card" style="border-top:3px solid var(--primary)">
+        <div style="font-size:11px;color:var(--primary);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">1–2. hét</div>
+        <div class="title">Stakeholder workshop</div>
+        <div class="desc">Tervezők, kivitelezők, üzemeltetők meghívásával — a koncepció validálása és a prioritások finomhangolása.</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">3–4. hét</div>
+        <div class="title">Felhasználói kutatás</div>
+        <div class="desc">Service design módszertan (hasonlóan a HRSZ kereső fejlesztéshez) — interjúk, tereptesztek, persona-validáció.</div>
+      </div>
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div style="font-size:11px;color:var(--green);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">5–8. hét</div>
+        <div class="title">Technikai PoC</div>
+        <div class="desc">WMS/WMTS → Mapbox, Ügyfélkapu+ mobil flow, offline cache — a 3 legkritikusabb technikai kérdés validálása.</div>
+      </div>
+    </div>
+    <div style="margin-top:40px">
+      <p style="margin:0 auto;text-align:center;max-width:500px">Finanszírozási lehetőség: KÖFOP utódprogramok (EU támogatás), hasonlóan a korábbi 3D adatinfrastruktúra projekthez.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>E-Közmű Mobil — Koncepcióterv 2026 · Készült a Lechner Tudásközpont számára</p>
+  <p style="margin-top:8px;color:var(--gray-dark);font-size:11px">Bizalmas dokumentum · Belső felhasználásra</p>
+</footer>
+
+<script>
+// Nav visibility on scroll
+const nav = document.getElementById('nav');
+let lastY = 0;
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  nav.classList.toggle('visible', y > window.innerHeight * 0.5);
+  lastY = y;
+});
+
+// Fade-in on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Mermaid init
+mermaid.initialize({
+  theme: 'dark',
+  themeVariables: {
+    darkMode: true,
+    background: '#141929',
+    primaryColor: '#2E86C140',
+    primaryTextColor: '#F8F9FA',
+    primaryBorderColor: '#2A3045',
+    lineColor: '#5DADE2',
+    secondaryColor: '#1C2137',
+    tertiaryColor: '#1C2137',
+    fontFamily: 'DM Sans, sans-serif',
+    fontSize: '12px',
+    nodeTextColor: '#F8F9FA',
+  },
+  flowchart: { curve: 'basis', padding: 12 },
+  securityLevel: 'loose',
+});
+</script>
+</body>
+</html>
