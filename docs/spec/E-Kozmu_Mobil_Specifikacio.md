@@ -55,7 +55,7 @@ Az E-Közmű Mobil a meglévő e-közmű webes rendszer (Lechner Tudásközpont)
 - **Sequence diagramok:** `docs/SEQUENCE_DIAGRAMS.md` (auth, fizetés, hiánypótlás, offline sync, push)
 - **Projekt szabályok (AI):** `docs/CLAUDE.md` (coding standards, teszt parancsok)
 - **Mock adatok:** `fixtures/mock-data.json` (minden modell test fixture-rel)
-- **Függőségek:** `docs/DEPENDENCIES.md` (iOS/Android/Backend pontos verziók)
+- **Függőségek:** `docs/DEPENDENCIES.md` (Flutter/Dart + Backend pontos verziók)
 - **CEO Prezentáció:** `E-Kozmu_Mobil_CEO_Prezentacio.html` (6 phone mockup + BPMN)
 - **Koncepció:** `E-Kozmu_Mobil_Koncepcio.docx`
 - **Jogszabály:** 314/2012. (XI. 8.) Korm. rendelet a közműegyeztetési eljárásról
@@ -76,173 +76,121 @@ Az E-Közmű Mobil a meglévő e-közmű webes rendszer (Lechner Tudásközpont)
 
 ### 2.2 Platformkövetelmények
 
-- **iOS:** 16.0+ (iPhone SE 2 és újabb) — Swift 5.9+, SwiftUI, ARKit 6+
-- **Android:** 10.0+ (API 29) — Kotlin 1.9+, Jetpack Compose, ARCore 1.40+
-- **Natív fejlesztés** (nem cross-platform) az AR teljesítmény és offline képességek miatt
+- **Framework:** Flutter 3.24+ (Dart 3.5+) — egyetlen kódbázis iOS és Android-ra
+- **iOS:** 16.0+ (iPhone SE 2 és újabb)
+- **Android:** 10.0+ (API 29)
+- **AR:** Platform channel-eken keresztül: ARKit 6+ (iOS) / ARCore 1.40+ (Android)
+- **Térkép:** `flutter_map` + `flutter_map_tile_caching` (nem Google Maps SDK → nincs API key költség)
 - **Minimum kijelző:** 4.7" (iPhone SE méret)
-- **Tárhely:** ~150 MB alkalmazás + offline térképek (területenként 20–80 MB)
+- **Tárhely:** ~100 MB alkalmazás + offline térképek (területenként 20–80 MB)
+
+**Miért Flutter:**
+- Egyetlen kódbázis = fele annyi kód, fele annyi fejlesztő
+- AR: `ar_flutter_plugin` / platform channel → natív ARKit/ARCore teljesítmény
+- Offline: `drift` (SQLite) + `flutter_map_tile_caching` (MBTiles)
+- Tesztelhetőség: widget test, integration test, golden test
+- AI fejlesztéshez ideális: egy nyelv (Dart), egy projekt struktúra
 
 ---
 
 ## 3. Projekt struktúra
 
-### 3.1 iOS projekt (Xcode)
+### 3.1 Flutter projekt struktúra
 
 ```
-EKozmuMobil-iOS/
-├── EKozmuMobil.xcodeproj
-├── EKozmuMobil/
-│   ├── App/
-│   │   ├── EKozmuMobilApp.swift          # @main, app lifecycle
-│   │   ├── AppDelegate.swift              # Push notification setup
-│   │   └── DependencyContainer.swift      # Swinject DI container
-│   ├── Core/
-│   │   ├── Models/                        # Shared data models (Codable structs)
-│   │   │   ├── Case.swift
-│   │   │   ├── Operator.swift
-│   │   │   ├── Notification.swift
-│   │   │   ├── Payment.swift
-│   │   │   ├── Pipeline.swift
-│   │   │   └── User.swift
-│   │   ├── Network/
-│   │   │   ├── APIClient.swift            # URLSession wrapper, auth header injection
-│   │   │   ├── APIEndpoints.swift         # Endpoint enum with paths
-│   │   │   ├── APIError.swift             # Error types
-│   │   │   └── TokenManager.swift         # Keychain token storage + refresh
-│   │   ├── Services/
-│   │   │   ├── AuthService.swift          # ÜK+/DÁP OpenID Connect flow
-│   │   │   ├── CaseService.swift          # CRUD for cases
-│   │   │   ├── MapService.swift           # WMS/WMTS tile fetching
-│   │   │   ├── PaymentService.swift       # SimplePay SDK wrapper
-│   │   │   ├── NotificationService.swift  # FCM/APNs handling
-│   │   │   ├── OfflineService.swift       # MBTiles download/manage
-│   │   │   ├── LocationService.swift      # CLLocationManager wrapper
-│   │   │   └── CoordinateService.swift    # EOV ↔ WGS84 (proj4)
-│   │   ├── Database/
-│   │   │   ├── CoreDataStack.swift
-│   │   │   ├── EKozmu.xcdatamodeld       # Core Data schema
-│   │   │   └── OfflineTileStore.swift     # MBTiles SQLite reader
-│   │   └── Utils/
-│   │       ├── Constants.swift            # Colors, sizes, API base URL
-│   │       ├── Extensions/
-│   │       └── Formatters.swift           # Date, currency formatters
-│   ├── Features/
-│   │   ├── Onboarding/
-│   │   │   ├── OnboardingView.swift       # PageTabView with 3 pages
-│   │   │   ├── PermissionsView.swift      # ONB-03
-│   │   │   └── LoginView.swift            # LOG-01
-│   │   ├── Home/
-│   │   │   ├── HomeView.swift             # HOME-01
-│   │   │   ├── HomeViewModel.swift
-│   │   │   └── NotificationsView.swift    # NOTIF-01
-│   │   ├── Map/
-│   │   │   ├── MapView.swift              # MAP-01 (MapKit)
-│   │   │   ├── MapViewModel.swift
-│   │   │   ├── MapLayerToggle.swift       # Layer switches
-│   │   │   ├── SearchView.swift           # SRCH-01
-│   │   │   ├── PipelineDetailView.swift   # PIPE-01
-│   │   │   └── OfflineMapsView.swift      # OFFL-01
-│   │   ├── AR/
-│   │   │   ├── ARView.swift               # AR-01 (ARKit)
-│   │   │   ├── ARViewModel.swift
-│   │   │   ├── PipelineOverlay.swift      # 3D pipeline rendering
-│   │   │   └── SafetyZoneAlert.swift      # Proximity warning
-│   │   ├── Consultation/                  # "Egyeztetés" wizard
-│   │   │   ├── ConsultationFlowView.swift # Container for 4 steps
-│   │   │   ├── Step1TypeView.swift        # EGY-01
-│   │   │   ├── Step2AreaView.swift        # EGY-02
-│   │   │   ├── Step3DocumentsView.swift   # EGY-03
-│   │   │   ├── Step4SummaryView.swift     # EGY-04
-│   │   │   ├── PaymentSuccessView.swift   # PAY-OK
-│   │   │   └── ConsultationViewModel.swift
-│   │   ├── Cases/                         # "Ügyeim"
-│   │   │   ├── CaseListView.swift         # UGY-01
-│   │   │   ├── CaseDetailView.swift       # UGY-02
-│   │   │   ├── SupplementView.swift       # HPOT-01
-│   │   │   ├── PDFPreviewView.swift       # PDF-01
-│   │   │   └── CasesViewModel.swift
-│   │   ├── Profile/
-│   │   │   └── ProfileView.swift          # PROF-01
-│   │   └── Shared/
-│   │       ├── EmptyStateView.swift       # EMPTY-01
-│   │       ├── ErrorStateView.swift       # ERR-01
-│   │       ├── PhoneFrameView.swift       # Tab bar container
-│   │       ├── LoadingView.swift
-│   │       └── Components/
-│   │           ├── StatusBadge.swift
-│   │           ├── UtilityLayerChip.swift
-│   │           └── ProgressSteps.swift
-│   └── Resources/
-│       ├── Assets.xcassets
-│       ├── Localizable.strings            # hu-HU
-│       └── Info.plist
-├── EKozmuMobilTests/
-│   ├── Services/
-│   │   ├── CoordinateServiceTests.swift   # EOV ↔ WGS84 validation
-│   │   ├── CaseServiceTests.swift
-│   │   └── PaymentServiceTests.swift
-│   └── ViewModels/
-│       ├── HomeViewModelTests.swift
-│       └── ConsultationViewModelTests.swift
-└── EKozmuMobilUITests/
-    ├── OnboardingFlowTests.swift
-    ├── ConsultationFlowTests.swift
-    └── MapInteractionTests.swift
+ekozmu_mobil/
+├── pubspec.yaml                          # Dependencies
+├── analysis_options.yaml                 # Lint (very_good_analysis)
+├── l10n.yaml                            # Lokalizáció konfig
+├── lib/
+│   ├── main.dart                        # Entry point, get_it DI setup
+│   ├── app.dart                         # MaterialApp, GoRouter, theme
+│   ├── core/
+│   │   ├── models/                      # Freezed data classes
+│   │   │   ├── case.dart                # Case + CaseStatus enum
+│   │   │   ├── operator.dart
+│   │   │   ├── notification.dart
+│   │   │   ├── payment.dart
+│   │   │   ├── pipeline.dart
+│   │   │   ├── document.dart
+│   │   │   ├── supplement.dart
+│   │   │   └── user.dart
+│   │   ├── network/
+│   │   │   ├── api_client.dart          # Dio instance + interceptors
+│   │   │   ├── api_endpoints.dart       # Endpoint constants
+│   │   │   ├── api_error.dart           # Sealed error class
+│   │   │   ├── auth_interceptor.dart    # Bearer token + refresh
+│   │   │   └── retry_interceptor.dart   # Exponential backoff
+│   │   ├── services/
+│   │   │   ├── auth_service.dart        # ÜK+/DÁP OpenID Connect
+│   │   │   ├── case_service.dart
+│   │   │   ├── map_service.dart         # WMS/WMTS tile fetching
+│   │   │   ├── payment_service.dart     # SimplePay (url_launcher)
+│   │   │   ├── notification_service.dart # FCM + flutter_local_notifications
+│   │   │   ├── offline_service.dart     # Tile cache + draft sync
+│   │   │   ├── location_service.dart    # geolocator wrapper
+│   │   │   ├── coordinate_service.dart  # EOV ↔ WGS84 (proj4dart)
+│   │   │   └── sync_service.dart        # Online/offline sync manager
+│   │   ├── database/
+│   │   │   ├── app_database.dart        # Drift (SQLite) definition
+│   │   │   ├── tables/                  # cached_cases, drafts, pending_uploads
+│   │   │   └── tile_store.dart          # MBTiles reader
+│   │   ├── router/
+│   │   │   ├── app_router.dart          # GoRouter config
+│   │   │   └── auth_guard.dart
+│   │   ├── di/
+│   │   │   └── injection.dart           # get_it + injectable
+│   │   └── utils/
+│   │       ├── constants.dart
+│   │       └── formatters.dart          # HU date, Ft currency
+│   ├── features/
+│   │   ├── onboarding/
+│   │   │   ├── presentation/            # login_page, onboarding_page
+│   │   │   └── cubit/                   # auth_cubit, auth_state
+│   │   ├── home/
+│   │   │   ├── presentation/            # home_page, notifications_page
+│   │   │   └── cubit/
+│   │   ├── map/
+│   │   │   ├── presentation/            # map_page, search_page, pipeline_detail
+│   │   │   │   └── widgets/             # layer_toggle, pipeline_info_panel
+│   │   │   └── cubit/
+│   │   ├── ar/
+│   │   │   ├── presentation/            # ar_page, ar_fallback_page
+│   │   │   ├── cubit/
+│   │   │   └── platform/               # Platform channels → ARKit/ARCore
+│   │   ├── consultation/               # wizard: step1..4, payment_success
+│   │   │   ├── presentation/
+│   │   │   └── cubit/
+│   │   ├── cases/                       # case_list, case_detail, supplement, pdf
+│   │   │   ├── presentation/
+│   │   │   └── cubit/
+│   │   ├── profile/
+│   │   └── shared/widgets/              # empty_state, error_state, status_badge...
+│   └── l10n/
+│       ├── app_hu.arb                   # Magyar szövegek
+│       └── app_en.arb                   # (Later)
+├── ios/Runner/                          # ARKit platform channel + Info.plist
+├── android/app/                         # ARCore platform channel + Manifest
+├── test/                                # Unit + widget tests
+├── integration_test/                    # E2E tests
+└── fixtures/mock-data.json              # Test data
 ```
 
-### 3.2 Android projekt (Gradle)
+### 3.2 Platform-specifikus kód (csak AR)
+
+Az alkalmazás 95%-a tiszta Dart/Flutter. Platform channel csak az AR-hoz kell:
 
 ```
-EKozmuMobil-Android/
-├── app/
-│   ├── build.gradle.kts
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       ├── java/hu/ekozmu/mobile/
-│       │   ├── EKozmuApp.kt                    # Application class, Hilt
-│       │   ├── MainActivity.kt                  # Single activity
-│       │   ├── core/
-│       │   │   ├── model/                       # Data classes (same as iOS models)
-│       │   │   │   ├── Case.kt
-│       │   │   │   ├── Operator.kt
-│       │   │   │   ├── Notification.kt
-│       │   │   │   ├── Payment.kt
-│       │   │   │   ├── Pipeline.kt
-│       │   │   │   └── User.kt
-│       │   │   ├── network/
-│       │   │   │   ├── ApiClient.kt             # Retrofit instance
-│       │   │   │   ├── ApiService.kt            # Retrofit interface
-│       │   │   │   ├── AuthInterceptor.kt       # Bearer token injection
-│       │   │   │   └── TokenManager.kt          # EncryptedSharedPreferences
-│       │   │   ├── service/                     # Same as iOS Services/
-│       │   │   ├── database/
-│       │   │   │   ├── AppDatabase.kt           # Room database
-│       │   │   │   ├── CaseDao.kt
-│       │   │   │   └── OfflineTileDao.kt
-│       │   │   └── util/
-│       │   │       ├── Constants.kt
-│       │   │       └── CoordinateTransform.kt   # proj4 wrapper
-│       │   ├── feature/                         # Same structure as iOS Features/
-│       │   │   ├── onboarding/
-│       │   │   ├── home/
-│       │   │   ├── map/
-│       │   │   ├── ar/
-│       │   │   ├── consultation/
-│       │   │   ├── cases/
-│       │   │   ├── profile/
-│       │   │   └── shared/
-│       │   └── navigation/
-│       │       └── NavGraph.kt                  # Compose Navigation
-│       └── res/
-│           ├── values/strings.xml               # hu-HU
-│           └── values-en/strings.xml            # en-US (later)
-├── app/src/test/                                # Unit tests
-└── app/src/androidTest/                         # Instrumented tests
+ios/Runner/ArPlatformChannel.swift       # ARKit session, pipeline overlay
+android/app/.../ArPlatformChannel.kt     # ARCore session, pipeline overlay
+lib/features/ar/platform/
+├── ar_channel.dart                      # MethodChannel interface
+├── ar_controller.dart                   # Abstract AR controller
+└── ar_fallback.dart                     # Non-AR devices: 2D camera overlay
 ```
 
-### 3.3 Backend projekt (javasolt)
 
-```
+### 3.3 Backend projekt (javasolt)```
 ekozmu-backend/
 ├── docker-compose.yml
 ├── gateway/                    # Kong / nginx config
@@ -485,7 +433,7 @@ interface User {
 
 ```typescript
 // EOV (EPSG:23700) ↔ WGS84 (EPSG:4326) konverzió
-// Használandó lib: proj4js (JS), proj4-swift (iOS), proj4j (Android)
+// Használandó lib: proj4dart (Flutter/Dart)
 
 // Proj4 definíció az EOV-hoz:
 const EOV_PROJ = "+proj=somerc +lat_0=47.14439372222222 +lon_0=19.04857177777778 " +
@@ -524,8 +472,8 @@ function wgs84ToEov(lon: number, lat: number): [number, number] {
   - 3 pontos progress indicator (1. aktív)
   - „Tovább" gomb → ONB-02
   - „Kihagyás" link → LOG-01
-- **Implementáció:** `UIPageViewController` (iOS) / `HorizontalPager` (Android)
-- **Logika:** Az onboarding csak első indításkor jelenik meg. Flag: `UserDefaults.hasSeenOnboarding` / `SharedPreferences("onboarding_complete")`
+- **Implementáció:** `PageView` + `PageController` (Flutter)
+- **Logika:** Az onboarding csak első indításkor jelenik meg. Flag: `SharedPreferences` (`shared_preferences` csomag) — `hasSeenOnboarding: true`
 - **Elfogadási kritérium:**
   - [ ] Swipe és gomb navigáció egyaránt működik
   - [ ] Kihagyás gomb a login képernyőre visz
@@ -563,7 +511,7 @@ function wgs84ToEov(lon: number, lat: number): [number, number] {
 
 ```
 // OpenID Connect flow (ÜK+ és DÁP egyaránt):
-1. App → ASWebAuthenticationSession (iOS) / Custom Tab (Android)
+1. App → `flutter_appauth` (ASWebAuthenticationSession iOS / Custom Tab Android)
    URL: https://auth.ugyfelkapu.gov.hu/authorize
    ?client_id=ekozmu-mobile
    &redirect_uri=ekozmu://auth/callback
@@ -581,7 +529,7 @@ function wgs84ToEov(lon: number, lat: number): [number, number] {
 5. Backend exchanges code for tokens, returns:
    { access_token, refresh_token, expires_in, user: User }
 
-6. App stores tokens in Keychain / EncryptedSharedPreferences
+6. App stores tokens via `flutter_secure_storage` (Keychain iOS / EncryptedSharedPreferences Android)
 ```
 
 - **Session kezelés:**
@@ -625,38 +573,54 @@ function wgs84ToEov(lon: number, lat: number): [number, number] {
   - Figyelmeztetési kártya (hiánypótlás = piros, határidő = narancs)
 - **ViewModel logika:**
 
-```swift
-class HomeViewModel: ObservableObject {
-    @Published var activeCases: [Case] = []
-    @Published var unreadNotificationCount: Int = 0
-    @Published var warnings: [Warning] = []
-    @Published var isLoading: Bool = false
+```dart
+// home_cubit.dart — BLoC/Cubit pattern
+class HomeCubit extends Cubit<HomeState> {
+  final CaseService _caseService;
+  final NotificationService _notificationService;
+  
+  HomeCubit(this._caseService, this._notificationService) : super(HomeState.initial());
+  
+  Future<void> loadDashboard() async {
+    emit(state.copyWith(isLoading: true));
     
-    func loadDashboard() async {
-        isLoading = true
-        async let cases = caseService.getActiveCases(limit: 5)
-        async let notifCount = notificationService.getUnreadCount()
-        
-        activeCases = try await cases
-        unreadNotificationCount = try await notifCount
-        
-        // Figyelmeztetések generálása
-        warnings = activeCases.compactMap { c in
-            if c.status == .supplement_needed,
-               let deadline = c.supplements?.first?.deadline {
-                let daysLeft = Calendar.current.dateComponents([.day], 
-                    from: Date(), to: deadline).day ?? 0
-                return Warning(
-                    type: daysLeft <= 5 ? .urgent : .warning,
-                    title: "Hiánypótlási határidő",
-                    subtitle: "\(c.id) — Még \(daysLeft) nap",
-                    caseId: c.id
-                )
-            }
-            return nil
-        }
-        isLoading = false
+    try {
+      final results = await Future.wait([
+        _caseService.getActiveCases(limit: 5),
+        _notificationService.getUnreadCount(),
+      ]);
+      
+      final cases = results[0] as List<Case>;
+      final unreadCount = results[1] as int;
+      
+      // Figyelmeztetések generálása
+      final warnings = cases
+          .where((c) => c.status == CaseStatus.supplementNeeded)
+          .map((c) {
+            final deadline = c.supplements?.first?.deadline;
+            if (deadline == null) return null;
+            final daysLeft = deadline.difference(DateTime.now()).inDays;
+            return Warning(
+              type: daysLeft <= 5 ? WarningType.urgent : WarningType.warning,
+              title: 'Hiánypótlási határidő',
+              subtitle: '${c.id} — Még $daysLeft nap',
+              caseId: c.id,
+            );
+          })
+          .whereType<Warning>()
+          .toList();
+      
+      emit(state.copyWith(
+        isLoading: false,
+        cases: cases,
+        unreadCount: unreadCount,
+        warnings: warnings,
+        error: null,
+      ));
+    } on ApiError catch (e) {
+      emit(state.copyWith(isLoading: false, error: e));
     }
+  }
 }
 ```
 
@@ -763,18 +727,19 @@ GET {BASE_URL}/wms?
 - **Cél:** Cím- és HRSZ-alapú keresés autocomplete-tel
 - **Implementáció:**
 
-```swift
+```dart
 // Debounce 300ms, minimum 3 karakter
-func search(query: String) async -> [SearchResult] {
-    guard query.count >= 3 else { return recentSearches }
-    
-    // Párhuzamos keresés cím és HRSZ API-n
-    async let addressResults = apiClient.get("/api/v1/search/address", 
-        params: ["q": query, "limit": "10"])
-    async let hrszResults = apiClient.get("/api/v1/search/hrsz", 
-        params: ["q": query, "limit": "5"])
-    
-    return merge(try await addressResults, try await hrszResults)
+// Használd: rxdart debounceTime vagy custom Timer
+Future<List<SearchResult>> search(String query) async {
+  if (query.length < 3) return _recentSearches;
+  
+  // Párhuzamos keresés cím és HRSZ API-n
+  final results = await Future.wait([
+    _apiClient.get('/api/v1/search/address', queryParams: {'q': query, 'limit': '10'}),
+    _apiClient.get('/api/v1/search/hrsz', queryParams: {'q': query, 'limit': '5'}),
+  ]);
+  
+  return _mergeResults(results[0], results[1]);
 }
 ```
 
@@ -802,35 +767,42 @@ func search(query: String) async -> [SearchResult] {
   - Becsült méret megjelenítés
 - **Technikai implementáció:**
 
-```swift
+```dart
 // MBTiles struktúra (SQLite):
 // CREATE TABLE tiles (zoom_level INT, tile_column INT, tile_row INT, tile_data BLOB);
 // CREATE TABLE metadata (name TEXT, value TEXT);
 
 class OfflineTileStore {
-    let db: SQLiteDatabase  // MBTiles file
-    
-    func getTile(z: Int, x: Int, y: Int) -> Data? {
-        // TMS → MBTiles y-flip: y = (2^z - 1) - y
-        let flippedY = (1 << z) - 1 - y
-        return db.query(
-            "SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?",
-            [z, x, flippedY]
-        ).first?.data
-    }
-    
-    // Letöltés: bbox és zoom range megadásával
-    func downloadArea(bbox: BBox, zoomRange: ClosedRange<Int>, layers: [UtilityType]) async {
-        for z in zoomRange {
-            let tiles = calculateTiles(bbox: bbox, zoom: z)
-            for tile in tiles {
-                for layer in layers {
-                    let data = try await mapService.fetchTile(layer: layer, z: z, x: tile.x, y: tile.y)
-                    store(z: z, x: tile.x, y: tile.y, layer: layer, data: data)
-                }
-            }
+  final Database _db; // drift vagy sqflite
+
+  Uint8List? getTile(int z, int x, int y) {
+    // TMS → MBTiles y-flip: y = (2^z - 1) - y
+    final flippedY = (1 << z) - 1 - y;
+    final result = _db.rawQuery(
+      'SELECT tile_data FROM tiles WHERE zoom_level=? AND tile_column=? AND tile_row=?',
+      [z, x, flippedY],
+    );
+    return result.firstOrNull?['tile_data'] as Uint8List?;
+  }
+
+  // Letöltés: bbox és zoom range megadásával
+  Future<void> downloadArea({
+    required BBox bbox,
+    required List<int> zoomRange,
+    required List<UtilityType> layers,
+  }) async {
+    for (final z in zoomRange) {
+      final tiles = _calculateTiles(bbox: bbox, zoom: z);
+      for (final tile in tiles) {
+        for (final layer in layers) {
+          final data = await _mapService.fetchTile(
+            layer: layer, z: z, x: tile.x, y: tile.y,
+          );
+          _store(z: z, x: tile.x, y: tile.y, layer: layer, data: data);
         }
+      }
     }
+  }
 }
 ```
 
@@ -860,45 +832,86 @@ class OfflineTileStore {
   - Info popup vezetékre koppintáskor
   - Védőtávolság figyelmeztetés (piros banner)
   - Akció gombok: Fénykép 📸, Mérés 📍
-- **Technikai implementáció (iOS, vázlat):**
+- **Technikai implementáció (Flutter + Platform Channel):**
 
-```swift
-class ARPipelineViewController: UIViewController, ARSessionDelegate {
-    let arView = ARSCNView()
-    var pipelines: [Pipeline] = []
-    
-    func session(_ session: ARSession, didUpdate frame: ARFrame) {
-        let userLocation = locationService.currentLocation
+```dart
+// ar_page.dart — Flutter UI
+class ArPage extends StatefulWidget { ... }
+
+class _ArPageState extends State<ArPage> {
+  late final ArController _arController;
+  List<Pipeline> _pipelines = [];
+  
+  @override
+  void initState() {
+    super.initState();
+    _arController = ArController(); // Platform channel bridge
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // Natív AR nézet (platform view)
+        _arController.buildArView(),
         
-        for pipeline in pipelines {
-            // WGS84 → local AR coordinate
-            let arPositions = pipeline.geometry.coordinates.map { coord in
-                let distance = userLocation.distance(to: CLLocation(
-                    latitude: coord[1], longitude: coord[0]))
-                let bearing = userLocation.bearing(to: coord)
-                
-                return SCNVector3(
-                    x: Float(distance * sin(bearing)),
-                    y: Float(-pipeline.depthEstimate ?? 1.0),  // Negatív = föld alatt
-                    z: Float(-distance * cos(bearing))
-                )
-            }
-            
-            // Vezeték rajzolás (cylinder/tube geometria)
-            let tubeNode = createTubeNode(
-                positions: arPositions,
-                color: colorForUtility(pipeline.utilityType),
-                diameter: Float(pipeline.diameter ?? 100) / 1000.0  // mm → m
-            )
-            arView.scene.rootNode.addChildNode(tubeNode)
-            
-            // Védőtávolság ellenőrzés
-            let userDistance = minimumDistance(from: userLocation, to: pipeline)
-            if userDistance < pipeline.safetyDistance {
-                showSafetyWarning(pipeline: pipeline, distance: userDistance)
-            }
-        }
+        // Flutter overlay: szűrő badge-ek
+        Positioned(
+          top: 60,
+          left: 0, right: 0,
+          child: _buildFilterChips(),
+        ),
+        
+        // Védőtávolság figyelmeztetés
+        if (_safetyWarning != null)
+          Positioned(
+            top: 100,
+            left: 16, right: 16,
+            child: SafetyWarningBanner(warning: _safetyWarning!),
+          ),
+        
+        // Fénykép gomb
+        Positioned(
+          bottom: 32, right: 32,
+          child: FloatingActionButton(
+            onPressed: _takeGeotaggedPhoto,
+            child: Icon(Icons.camera_alt),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ar_channel.dart — Platform channel interface
+class ArController {
+  static const _channel = MethodChannel('hu.ekozmu/ar');
+  
+  /// Ellenőrzés: támogatja-e az eszköz az AR-t
+  Future<bool> isArSupported() async {
+    return await _channel.invokeMethod('isSupported') ?? false;
+  }
+  
+  /// Vezetékek beállítása az AR scene-ben
+  Future<void> setPipelines(List<Pipeline> pipelines) async {
+    await _channel.invokeMethod('setPipelines', {
+      'pipelines': pipelines.map((p) => p.toJson()).toList(),
+    });
+  }
+  
+  /// Védőtávolság ellenőrzés (platform oldalon, natív teljesítménnyel)
+  Stream<SafetyAlert?> get safetyAlerts => 
+    _channel.receiveBroadcastStream('safetyAlerts')
+      .map((data) => data != null ? SafetyAlert.fromJson(data) : null);
+  
+  /// Natív AR nézet beágyazása Flutter-be
+  Widget buildArView() {
+    if (Platform.isIOS) {
+      return UiKitView(viewType: 'hu.ekozmu/ar-view');
+    } else {
+      return AndroidView(viewType: 'hu.ekozmu/ar-view');
     }
+  }
 }
 ```
 
@@ -978,32 +991,29 @@ class ARPipelineViewController: UIViewController, ARSessionDelegate {
   - „Helyszíni fénykép" gomb (kamera, geotag)
 - **Validáció:**
 
-```swift
-func validateDocument(_ document: Document) -> [ValidationWarning] {
-    var warnings: [ValidationWarning] = []
-    
-    // Fájlméret
-    if document.sizeBytes > 50_000_000 {
-        warnings.append(.fileTooLarge(maxMB: 50))
-    }
-    
-    // EOV georeferencia (kép fájloknál)
-    if ["jpg", "png"].contains(document.extension) {
-        if !document.isGeoreferenced {
-            warnings.append(.notGeoreferenced(
-                message: "A fájl nem georeferált. Ez hiánypótlást okozhat."
-            ))
-        }
-    }
-    
-    // DXF réteg ellenőrzés
-    if document.extension == "dxf" {
-        if !validateDXFLayers(document) {
-            warnings.append(.invalidDXFLayers)
-        }
-    }
-    
-    return warnings  // Figyelmeztetés, nem blokkoló!
+```dart
+List<ValidationWarning> validateDocument(Document document) {
+  final warnings = <ValidationWarning>[];
+  
+  // Fájlméret
+  if (document.sizeBytes > 50 * 1024 * 1024) {
+    warnings.add(ValidationWarning.fileTooLarge(maxMB: 50));
+  }
+  
+  // EOV georeferencia (kép fájloknál)
+  final ext = document.filename.split('.').last.toLowerCase();
+  if (['jpg', 'jpeg', 'png'].contains(ext) && !document.isGeoreferenced) {
+    warnings.add(ValidationWarning.notGeoreferenced(
+      message: 'A fájl nem georeferált. Ez hiánypótlást okozhat.',
+    ));
+  }
+  
+  // DXF réteg ellenőrzés
+  if (ext == 'dxf' && !_validateDXFLayers(document)) {
+    warnings.add(ValidationWarning.invalidDXFLayers());
+  }
+  
+  return warnings; // Figyelmeztetés, nem blokkoló!
 }
 ```
 
@@ -1018,7 +1028,7 @@ func validateDocument(_ document: Document) -> [ValidationWarning] {
   - [ ] Fájl > 50 MB → „A fájl túl nagy (max 50 MB). Kérjük tömörítse a fájlt."
   - [ ] Összesített méret > 200 MB → „A feltöltött fájlok összmérete meghaladja a 200 MB-os limitet. Távolítson el fájlokat."
   - [ ] Feltöltés közben hálózat megszakad → progress bar megáll + „Feltöltés megszakadt. Újrapróbálkozás?" + automatikus retry 3x exponential backoff (2, 4, 8 mp)
-  - [ ] Feltöltés közben app háttérbe kerül → background upload folytatódik (NSURLSession background / WorkManager)
+  - [ ] Feltöltés közben app háttérbe kerül → background upload folytatódik (flutter_background_downloader csomag)
   - [ ] Sérült fájl (nem olvasható PDF/DXF) → szerver oldali validáció után: „A fájl sérült vagy nem olvasható: {fájlnév}"
   - [ ] DXF rétegkiosztás hiányos → figyelmeztetés (nem blokkol): „⚠️ A DXF fájlban nem találhatók szabványos rétegek. Ez hiánypótlást okozhat."
   - [ ] Kamera fénykép de GPS nem elérhető → fotó mentődik geotag nélkül + figyelmeztetés: „⚠️ A fénykép nem tartalmaz helymeghatározást (geotag). A helyszíni egyeztetésnél ez problémát okozhat."
@@ -1132,18 +1142,20 @@ func validateDocument(_ document: Document) -> [ValidationWarning] {
   - „Hiánypótlás beküldése" gomb
 - **Határidő logika:**
 
-```swift
-func calculateDeadline(request: SupplementRequest) -> DeadlineInfo {
-    let deadline = request.requestedAt.addingTimeInterval(30 * 24 * 3600) // +30 nap
-    let daysLeft = Calendar.current.dateComponents([.day], from: Date(), to: deadline).day ?? 0
-    
-    return DeadlineInfo(
-        deadline: deadline,
-        daysLeft: max(0, daysLeft),
-        urgency: daysLeft <= 3 ? .critical :    // Piros, push naponta
-                 daysLeft <= 5 ? .warning :      // Narancs
-                 .normal                          // Szürke
-    )
+```dart
+DeadlineInfo calculateDeadline(SupplementRequest request) {
+  final deadline = request.requestedAt.add(const Duration(days: 30));
+  final daysLeft = deadline.difference(DateTime.now()).inDays.clamp(0, 30);
+  
+  return DeadlineInfo(
+    deadline: deadline,
+    daysLeft: daysLeft,
+    urgency: daysLeft <= 3
+        ? Urgency.critical   // Piros, push naponta
+        : daysLeft <= 5
+            ? Urgency.warning  // Narancs
+            : Urgency.normal,  // Szürke
+  );
 }
 
 // Push értesítések: 5, 3, 1 nappal lejárat előtt
@@ -1551,8 +1563,8 @@ Minden hiba egységes formátumban:
 | Lechner HRSZ | REST API | Helyrajzi szám keresés | P0 |
 | Firebase / APNs | Push SDK | Értesítések | P0 |
 | proj4js / Proj4 | Lokális lib | EOV ↔ WGS84 | P0 |
-| ARKit / ARCore | Natív SDK | Kiterjesztett valóság | P1 |
-| MapKit / Google Maps | Natív SDK | Térkép megjelenítés | P0 |
+| ARKit / ARCore | Platform channel | Kiterjesztett valóság | P1 |
+| flutter_map | Flutter csomag | Térkép megjelenítés (ingyenes, nincs API key) | P0 |
 
 ---
 
@@ -1573,35 +1585,44 @@ Minden hiba egységes formátumban:
 
 ### 9.2 Szinkronizáció
 
-```swift
-class SyncManager {
-    // Hálózat állapot figyelés
-    let monitor = NWPathMonitor()
-    
-    func onNetworkAvailable() async {
-        // 1. Pending uploads (fotók, dokumentumok)
-        let pendingUploads = database.getPendingUploads()
-        for upload in pendingUploads {
-            try await apiClient.upload(upload)
-            database.markUploaded(upload.id)
-        }
-        
-        // 2. Draft kérelmek beküldése
-        let drafts = database.getDraftCases()
-        for draft in drafts {
-            if draft.isReadyToSubmit {
-                try await caseService.submit(draft)
-            }
-        }
-        
-        // 3. Aktív ügyek frissítése
-        let activeCases = try await caseService.getActiveCases()
-        database.updateCases(activeCases)
-        
-        // 4. Értesítések szinkronizálása
-        let notifications = try await notificationService.getNew()
-        database.insertNotifications(notifications)
+```dart
+class SyncService {
+  final connectivity = Connectivity(); // connectivity_plus csomag
+  
+  StreamSubscription? _subscription;
+  
+  void startMonitoring() {
+    _subscription = connectivity.onConnectivityChanged.listen((status) {
+      if (status != ConnectivityResult.none) {
+        onNetworkAvailable();
+      }
+    });
+  }
+  
+  Future<void> onNetworkAvailable() async {
+    // 1. Pending uploads (fotók, dokumentumok)
+    final pendingUploads = await _database.getPendingUploads();
+    for (final upload in pendingUploads) {
+      try {
+        await _apiClient.upload(upload);
+        await _database.markUploaded(upload.id);
+      } catch (_) { /* retry next time */ }
     }
+    
+    // 2. Draft kérelmek beküldése
+    final drafts = await _database.getDraftCases();
+    for (final draft in drafts.where((d) => d.isReadyToSubmit)) {
+      try { await _caseService.submit(draft); } catch (_) {}
+    }
+    
+    // 3. Aktív ügyek frissítése
+    final activeCases = await _caseService.getActiveCases();
+    await _database.updateCases(activeCases);
+    
+    // 4. Értesítések szinkronizálása
+    final notifications = await _notificationService.getNew();
+    await _database.insertNotifications(notifications);
+  }
 }
 ```
 
@@ -1619,43 +1640,31 @@ Ez a fejezet a képernyő-specifikus hibákon túli, cross-cutting concerns jell
 
 ### 10.1 Hálózati hibák (minden API hívásnál)
 
-```swift
-enum NetworkErrorHandler {
-    /// Minden API hívásra érvényes hibakezelési stratégia
-    static func handle(_ error: NetworkError, context: ScreenContext) -> ErrorAction {
-        switch error {
-        case .noConnection:
-            // Nincs internet
-            if context.hasCachedData {
-                return .showBannerAndUseCachedData("Offline mód — az adatok nem feltétlenül aktuálisak")
-            } else {
-                return .showErrorScreen(.offline)  // ERR-01
-            }
-            
-        case .timeout:
-            // Szerver nem válaszol (> 15 mp)
-            return .showRetryableError("A szerver nem válaszol. Próbálja újra.")
-            
-        case .serverError(500...599):
-            // Szerver oldali hiba
-            return .showRetryableError("Szerverhiba történt. Próbálja újra néhány perc múlva.")
-            
-        case .unauthorized(401):
-            // Token lejárt és refresh is sikertelen
-            return .logoutAndRedirect  // → LOG-01
-            
-        case .forbidden(403):
-            return .showError("Nincs jogosultsága ehhez a művelethez.")
-            
-        case .rateLimited(429, retryAfter: let seconds):
-            // Automatikus retry a megadott idő után
-            return .retryAfter(seconds: seconds)
-            
-        case .clientError(400...499):
-            // Validációs hiba → kiolvassa a response body-t
-            return .showValidationErrors(error.details)
-        }
-    }
+```dart
+sealed class ApiError {
+  const ApiError();
+}
+class NoConnection extends ApiError { const NoConnection(); }
+class Timeout extends ApiError { const Timeout(); }
+class ServerError extends ApiError { final int code; const ServerError(this.code); }
+class Unauthorized extends ApiError { const Unauthorized(); }
+class Forbidden extends ApiError { const Forbidden(); }
+class RateLimited extends ApiError { final int retryAfterSeconds; const RateLimited(this.retryAfterSeconds); }
+class ValidationError extends ApiError { final List<FieldError> details; const ValidationError(this.details); }
+
+/// Minden API hívásra érvényes hibakezelési stratégia
+ErrorAction handleApiError(ApiError error, {bool hasCachedData = false}) {
+  return switch (error) {
+    NoConnection() => hasCachedData
+        ? ErrorAction.showBannerAndUseCachedData('Offline mód — az adatok nem feltétlenül aktuálisak')
+        : ErrorAction.showErrorScreen(ErrorType.offline), // ERR-01
+    Timeout() => ErrorAction.showRetryableError('A szerver nem válaszol. Próbálja újra.'),
+    ServerError() => ErrorAction.showRetryableError('Szerverhiba történt. Próbálja újra néhány perc múlva.'),
+    Unauthorized() => ErrorAction.logoutAndRedirect(), // → LOG-01
+    Forbidden() => ErrorAction.showError('Nincs jogosultsága ehhez a művelethez.'),
+    RateLimited(:final retryAfterSeconds) => ErrorAction.retryAfter(seconds: retryAfterSeconds),
+    ValidationError(:final details) => ErrorAction.showValidationErrors(details),
+  };
 }
 ```
 
@@ -1686,67 +1695,64 @@ Ha mind sikertelen → hibaüzenet + manuális „Újra" gomb
 | App háttérbe kerül wizard közben | Állapot megőrzés (minden input mező értéke). 30 perc után session lejár → draft mentés → LOG-01. |
 | App force-quit wizard közben | Legutóbbi autosave pont visszaáll (2 percenként + lépés váltáskor). |
 | App háttérbe kerül fizetés közben | SimplePay browser-ben folytatódik. Callback ugyan úgy működik (universal link / deep link). |
-| App háttérbe kerül fájl feltöltés közben | Background upload (NSURLSession / WorkManager) folytatódik. |
+| App háttérbe kerül fájl feltöltés közben | Background upload (flutter_background_downloader / Dio) folytatódik. |
 | App háttérbe kerül térkép letöltés közben | Background download folytatódik. |
-| iOS memória figyelmeztetés | AR mód: csökkentett minőség. Térkép: tile cache flush (offline tile-ok megmaradnak). |
+| Rendszer memória figyelmeztetés | AR mód: csökkentett minőség. Térkép: tile cache flush (offline tile-ok megmaradnak). |
 | App update közben aktív session | Az új verzió indításakor: migráció ha szükséges, session megmarad ha a token még érvényes. |
 | Eszköz újraindítás | Bejelentkezés szükséges (biometrikus ha volt session). Draft-ok megmaradnak. |
 
 ### 10.4 Autosave és draft kezelés
 
-```swift
-class AutosaveManager {
-    private var timer: Timer?
+```dart
+class AutosaveService {
+  Timer? _timer;
+  final AppDatabase _database;
+  
+  AutosaveService(this._database);
+
+  /// Wizard lépés változáskor és 2 percenként
+  void startAutosave(ConsultationState state) {
+    saveDraft(state);
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(minutes: 2), (_) => saveDraft(state));
+  }
+
+  Future<void> saveDraft(ConsultationState state) async {
+    final draft = CaseDraft(
+      id: state.draftId ?? const Uuid().v4(),
+      type: state.selectedType,
+      settlement: state.settlement,
+      hrsz: state.hrsz,
+      polygon: state.polygon,
+      documentPaths: state.uploadedDocuments.map((d) => d.localPath).toList(),
+      currentStep: state.currentStep,
+      savedAt: DateTime.now(),
+    );
+    await _database.saveDraft(draft);
+  }
+
+  /// App indításkor: van-e befejezetlen draft?
+  Future<CaseDraft?> checkForDrafts() async {
+    final drafts = await _database.getDrafts();
+    if (drafts.isEmpty) return null;
     
-    /// Wizard lépés változáskor és 2 percenként
-    func startAutosave(for wizardState: ConsultationWizardState) {
-        // Azonnal mentés lépésváltáskor
-        saveDraft(wizardState)
-        
-        // 2 percenként automatikus mentés
-        timer = Timer.scheduledTimer(withTimeInterval: 120, repeats: true) { _ in
-            self.saveDraft(wizardState)
-        }
+    final latest = drafts.first;
+    // 7 napnál régebbi draft → törlés
+    if (latest.savedAt.isBefore(DateTime.now().subtract(const Duration(days: 7)))) {
+      await _database.deleteDraft(latest.id);
+      return null;
     }
-    
-    func saveDraft(_ state: ConsultationWizardState) {
-        let draft = CaseDraft(
-            id: state.draftId ?? UUID().uuidString,
-            type: state.selectedType,
-            settlement: state.settlement,
-            hrsz: state.hrsz,
-            polygon: state.polygon,
-            documents: state.uploadedDocuments.map { $0.localPath },
-            currentStep: state.currentStep,
-            savedAt: Date()
-        )
-        database.saveDraft(draft)
-    }
-    
-    /// App indításkor: van-e befejezetlen draft?
-    func checkForDrafts() -> CaseDraft? {
-        let drafts = database.getDrafts()
-        guard let latest = drafts.first else { return nil }
-        
-        // 7 napnál régebbi draft → törlés
-        if latest.savedAt.addingTimeInterval(7 * 24 * 3600) < Date() {
-            database.deleteDraft(latest.id)
-            return nil
-        }
-        return latest
-    }
+    return latest;
+  }
+  
+  void dispose() => _timer?.cancel();
 }
 
-// HOME-01 induláskor:
-if let draft = autosaveManager.checkForDrafts() {
-    showAlert(
-        title: "Befejezetlen kérelem",
-        message: "Van egy mentett vázlata (\(draft.settlement), \(draft.hrsz)). Folytatja?",
-        actions: [
-            ("Folytatás", { navigateToWizard(step: draft.currentStep, prefill: draft) }),
-            ("Elvetés", { autosaveManager.deleteDraft(draft.id) })
-        ]
-    )
+// HOME-01 induláskor (home_cubit.dart):
+final draft = await _autosaveService.checkForDrafts();
+if (draft != null) {
+  emit(state.copyWith(pendingDraft: draft));
+  // UI: AlertDialog → „Befejezetlen kérelem. Folytatja?"
 }
 ```
 
@@ -1799,8 +1805,8 @@ Rate limit túllépés → 429 Too Many Requests
 
 - **HTTPS** (TLS 1.3) minden kommunikációra
 - **Certificate pinning** az e-közmű backend felé
-- **Token tárolás:** iOS Keychain / Android EncryptedSharedPreferences
-- **Lokális adatok:** SQLCipher titkosítás (offline térképek, cache)
+- **Token tárolás:** `flutter_secure_storage` (Keychain iOS / EncryptedSharedPreferences Android automatikusan)
+- **Lokális adatok:** `drift` + `sqlcipher_flutter_libs` (titkosított SQLite)
 - **Jailbreak/root detektálás:** figyelmeztetés (nem blokkolás)
 - **Biometrikus zár:** Face ID / Touch ID / fingerprint (30 perc inaktivitás után)
 - **GDPR:** adattörlés kérés a Profilból, személyes adatok nem tárolódnak lokálisan
@@ -1813,38 +1819,37 @@ Rate limit túllépés → 429 Too Many Requests
 ### 11.1 Színpaletta
 
 ```swift
-// iOS - Constants.swift
-enum AppColors {
-    static let primary      = Color(hex: "#2E86C1")
-    static let primaryLight = Color(hex: "#5DADE2")
-    static let accent       = Color(hex: "#E67E22")
-    static let accentLight  = Color(hex: "#F5B041")
-    static let green        = Color(hex: "#27AE60")
-    static let red          = Color(hex: "#E74C3C")
-    static let purple       = Color(hex: "#8E44AD")
+// Flutter - lib/core/utils/constants.dart
+class AppColors {
+    static const primary      = Color(0xFF 2E86C1)
+    static const primaryLight = Color(hex: 5DADE2)
+    static const accent       = Color(hex: E67E22)
+    static const accentLight  = Color(hex: F5B041)
+    static const green        = Color(hex: 27AE60)
+    static const red          = Color(hex: E74C3C)
+    static const purple       = Color(hex: 8E44AD)
     
-    static let background   = Color(hex: "#0A0E1A")
-    static let surface      = Color(hex: "#0E1220")
-    static let card         = Color(hex: "#141929")
-    static let border       = Color(hex: "#2A3045")
+    static const background   = Color(hex: 0A0E1A)
+    static const surface      = Color(hex: 0E1220)
+    static const card         = Color(hex: 141929)
+    static const border       = Color(hex: 2A3045)
     
-    static let textPrimary  = Color(hex: "#F8F9FA")
-    static let textSecondary = Color(hex: "#8B95A5")
-    static let textTertiary = Color(hex: "#4A5568")
+    static const textPrimary  = Color(hex: F8F9FA)
+    static const textSecondary = Color(hex: 8B95A5)
+    static const textTertiary = Color(hex: 4A5568)
     
     // Szakági színek
-    static let gas          = Color(hex: "#F1C40F")
-    static let water        = Color(hex: "#3498DB")
-    static let sewer        = Color(hex: "#8E44AD")
-    static let electric     = Color(hex: "#E74C3C")
-    static let telecom      = Color(hex: "#2ECC71")
+    static const gas          = Color(hex: F1C40F)
+    static const water        = Color(hex: 3498DB)
+    static const sewer        = Color(hex: "#8E44AD")
+    static const electric     = Color(hex: E74C3C)
+    static const telecom      = Color(hex: 2ECC71)
 }
 ```
 
 ### 11.2 Tipográfia
 
-- **iOS:** SF Pro Display / SF Pro Text (rendszer)
-- **Android:** Roboto / Google Sans (rendszer)
+- **Flutter:** Google Fonts csomag (`google_fonts`) — Roboto alapértelmezett, platform-adaptív
 - **Méretek:** Cím: 20px bold, Szöveg: 13–15px regular, Mező címke: 11px, Badge: 9–10px
 
 ### 11.3 Komponensek
@@ -1878,7 +1883,7 @@ enum AppColors {
 
 - WCAG 2.1 AA szint
 - VoiceOver / TalkBack támogatás
-- Min. érintési terület: 44×44pt (iOS) / 48×48dp (Android)
+- Min. érintési terület: 48×48 (Flutter Material default)
 - Színkontraszt: ≥ 4.5:1
 - Dynamic Type / font scaling
 
@@ -1886,7 +1891,7 @@ enum AppColors {
 
 - Alapnyelv: magyar (hu-HU)
 - Későbbi: angol (en-US), német (de-DE)
-- Összes szöveg Localizable.strings / strings.xml
+- Összes szöveg `app_hu.arb` / `app_en.arb` (Flutter intl)
 - Dátum: 2026.02.12 (magyar formátum), Pénznem: Ft
 
 ---
@@ -1928,8 +1933,7 @@ enum AppColors {
 
 | Szerep | Létszám | Feladat |
 |--------|---------|---------|
-| iOS fejlesztő (senior) | 2 | SwiftUI, ARKit, MapKit |
-| Android fejlesztő (senior) | 2 | Compose, ARCore, Maps SDK |
+| Flutter fejlesztő (senior) | 2–3 | Dart, flutter_map, BLoC/Cubit, platform channels |
 | Backend fejlesztő | 2 | API, integrációk, SimplePay |
 | UX/UI designer | 1 | Design system, prototípus |
 | QA mérnök | 1 | Manuális + automata tesztek |

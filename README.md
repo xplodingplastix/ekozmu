@@ -1,81 +1,79 @@
-# E-Közmű Mobil — Specifikációs csomag
+# E-Közmű Mobil
 
-> AI-alapú fejlesztéshez optimalizált dokumentáció csomag.
+Közműegyeztetési mobilalkalmazás — a 314/2012. (XI. 8.) Korm. rendelet szerinti e-közmű rendszer mobil interfésze.
 
-## Fájlstruktúra
+**Tech stack:** Flutter/Dart (cross-platform iOS + Android)
+
+## 🔗 Élő demók
+
+- **[CEO Prezentáció](https://xplodingplastix.github.io/ekozmu/)** — 6 phone mockup + BPMN folyamat
+- **[Wireframe prototípus](https://xplodingplastix.github.io/ekozmu/wireframe)** — 22 interaktív képernyő
+
+## 📁 Projekt struktúra
 
 ```
-ekozmu-spec-pack/
+ekozmu/
+├── CLAUDE.md                     ← AI fejlesztőeszköz szabályok (Claude Code, Cursor)
+├── index.html                    ← GitHub Pages: CEO prezentáció
+├── wireframe/
+│   └── index.html                ← GitHub Pages: interaktív wireframe (22 képernyő)
 ├── docs/
-│   ├── E-Kozmu_Mobil_Specifikacio.md   ← FŐ DOKUMENTUM (2000+ sor)
-│   │   Teljes specifikáció: adatmodellek, 22 képernyő,
-│   │   API endpointok, negatív ágak, offline architektúra
-│   │
-│   ├── SEQUENCE_DIAGRAMS.md            ← Mermaid diagramok (7 db)
-│   │   Auth flow, token refresh, wizard, fizetés,
-│   │   hiánypótlás, offline sync, push deep link
-│   │
-│   ├── CLAUDE.md                       ← Projekt szabályok AI-nak
-│   │   Coding standards, architektúra, git workflow,
-│   │   képernyő implementáció checklist
-│   │
-│   ├── DEPENDENCIES.md                 ← Függőségek pontos verziókkal
-│   │   iOS SPM, Android Gradle, Backend npm
-│   │
-│   └── WIREFRAME_MAP.md               ← Képernyő → UI elem leltár
-│       22 képernyő minden UI elemével,
-│       wireframe hivatkozásokkal
-│
+│   ├── spec/
+│   │   ├── E-Kozmu_Mobil_Specifikacio.md   ← Fő specifikáció (2000+ sor)
+│   │   ├── SEQUENCE_DIAGRAMS.md            ← 7 Mermaid sequence diagram
+│   │   ├── WIREFRAME_MAP.md                ← Képernyő ID → UI elem leltár
+│   │   └── DEPENDENCIES.md                 ← pubspec.yaml pontos verziókkal
+│   └── presentation/
+│       └── E-Kozmu_Mobil_CEO_Prezentacio.html
 ├── fixtures/
-│   └── mock-data.json                  ← Teszt adatok (minden modell)
-│       3 user, 5 operator, 3 case (aktív/hiánypótlás/lezárt),
-│       6 notification, 5 pipeline, keresési eredmények,
-│       díjtáblázat, EOV referencia pontok, API hibaválaszok
-│
-└── README.md                           ← Ez a fájl
+│   └── mock-data.json            ← Mock API adatok teszteléshez
+└── README.md
 ```
 
-## Használat AI fejlesztőeszközökkel
-
-### Claude Code
-```bash
-# A CLAUDE.md-t másold a projekt gyökerébe
-cp docs/CLAUDE.md /path/to/project/CLAUDE.md
-
-# A specifikációt és a mock adatokat add kontextusba
-claude "Implementáld a HOME-01 képernyőt iOS SwiftUI-ban. 
-       Olvasd el a docs/E-Kozmu_Mobil_Specifikacio.md HOME-01 szekciót,
-       a docs/WIREFRAME_MAP.md HOME-01 UI elem leltárt,
-       és használd a fixtures/mock-data.json teszt adatokat."
-```
-
-### Cursor
-1. Nyisd meg a projektet Cursorban
-2. A `docs/` mappa tartalmát `.cursorrules`-ba vagy kontextusba add
-3. Képernyőnként adj promptot a specifikáció hivatkozásával
-
-### Copilot Workspace
-1. Add hozzá a `docs/E-Kozmu_Mobil_Specifikacio.md` fájlt az Issue-hoz
-2. A Workspace automatikusan feldolgozza
-
-## Javasolt fejlesztési sorrend
-
-1. **Projekt setup:** `DEPENDENCIES.md` alapján konfiguráld a buildet
-2. **Core réteg:** Adatmodellek + API kliens + Token kezelés
-3. **F1 képernyők:** LOG-01 → HOME-01 → MAP-01 → EGY-01..04 → UGY-01..02
-4. **F2 képernyők:** HPOT-01 → OFFL-01 → PROF-01
-5. **F3 képernyők:** AR-01
-6. **Állapotok:** EMPTY-01, ERR-01
-
-## Összefoglaló számok
+## 📋 Specifikáció összefoglaló
 
 | Metrika | Érték |
 |---------|-------|
-| Képernyők | 22 (+ 3 állapot) |
-| API endpointok | 15 |
-| Adatmodellek | 8 |
-| Sequence diagramok | 7 |
-| Elfogadási kritériumok | 165 checkbox |
-| Negatív ágak | ~100 edge case |
-| Mock adat entitások | 25+ |
-| Teljes dokumentáció | ~4000 sor |
+| Képernyők | 22 (+ 3 állapot: loading, empty, error) |
+| API endpointok | 15 REST endpoint, teljes JSON sémával |
+| Adatmodellek | 8 Freezed data class |
+| Sequence diagramok | 7 (auth, fizetés, hiánypótlás, offline sync, push) |
+| Elfogadási kritériumok | 165 tesztelhető checkbox |
+| Negatív ágak / edge case | ~100 dokumentált hiba-szcenárió |
+| Mock adat entitások | 25+ (3 user, 5 operator, 3 case, 5 pipeline, 6 notif) |
+
+## 🚀 AI-alapú fejlesztés indítása
+
+```bash
+# 1. Flutter projekt létrehozása
+flutter create ekozmu_mobil
+cd ekozmu_mobil
+
+# 2. CLAUDE.md másolása (AI eszközök szabályai)
+cp ../ekozmu/CLAUDE.md .
+
+# 3. pubspec.yaml felülírása a DEPENDENCIES.md alapján
+
+# 4. Képernyőnkénti fejlesztés Claude Code-dal
+claude "Implementáld a HOME-01 képernyőt.
+       Spec: docs/spec/E-Kozmu_Mobil_Specifikacio.md (HOME-01 szekció)
+       UI elemek: docs/spec/WIREFRAME_MAP.md (HOME-01)
+       Teszt adat: fixtures/mock-data.json"
+```
+
+## 📱 Főbb funkciók
+
+1. **Közműtérkép** — 5 szakági réteg (gáz, víz, csatorna, elektromos, telekom) WMS overlay-jel
+2. **AR mód** — Kiterjesztett valóság: föld alatti vezetékek megjelenítése kamerán keresztül
+3. **Online kérelmezés** — 4 lépéses wizard: típus → terület → dokumentumok → SimplePay fizetés
+4. **Hiánypótlás** — Push értesítés + 30 napos határidő countdown + dokumentum feltöltés
+5. **Offline térképek** — MBTiles letöltés, offline használat terepen
+
+## 📅 Fejlesztési ütemterv
+
+| Fázis | Időszak | Tartalom |
+|-------|---------|----------|
+| F1 Alap | Q2–Q3 2026 (16 hét) | Login, térkép, wizard, fizetés, push |
+| F2 Terepi | Q3–Q4 2026 (12 hét) | Hiánypótlás, offline, mérés, profil |
+| F3 AR | Q4 2026–Q1 2027 (12 hét) | AR mód, védőtávolság, LiDAR |
+| F4 Skálázás | Q1–Q2 2027 (8 hét) | Teljesítmény, a11y, EN/DE lokalizáció |

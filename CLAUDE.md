@@ -1,302 +1,199 @@
 # CLAUDE.md — E-Közmű Mobil projekt szabályok
 
-> Ez a fájl AI fejlesztőeszközök (Claude Code, Cursor, Copilot) számára tartalmaz projekt-szintű utasításokat.
-> Minden kódgenerálás során kövesd ezeket a szabályokat.
+> AI fejlesztőeszközök (Claude Code, Cursor, Copilot) számára.
 
-## Projekt áttekintés
+## Tech stack
 
-E-Közmű Mobil: közműegyeztetési mobil alkalmazás. Natív iOS (SwiftUI) és Android (Jetpack Compose) alkalmazás, közös backend API-val.
+- **Framework:** Flutter 3.24+ / Dart 3.5+
+- **State management:** BLoC / Cubit (`flutter_bloc`)
+- **Navigáció:** GoRouter (`go_router`)
+- **DI:** `get_it` + `injectable`
+- **HTTP:** `Dio`
+- **Lokális DB:** `Drift` (SQLite) + `sqlcipher_flutter_libs`
+- **Térkép:** `flutter_map` (OpenStreetMap, ingyenes, nincs API key)
+- **AR:** Platform channels → ARKit (iOS) / ARCore (Android)
+- **Auth:** `flutter_appauth` (OpenID Connect ÜK+/DÁP)
+- **Token:** `flutter_secure_storage`
+- **Modell generálás:** `freezed` + `json_serializable`
 
-**Fő dokumentumok:**
-- `docs/E-Kozmu_Mobil_Specifikacio.md` — Teljes specifikáció (képernyők, API, adatmodellek, negatív ágak)
-- `docs/SEQUENCE_DIAGRAMS.md` — Mermaid sequence diagramok a kritikus flow-khoz
-- `docs/DEPENDENCIES.md` — Dependency lista pontos verziókkal
-- `docs/WIREFRAME_MAP.md` — Képernyő-azonosító → wireframe mapping
-- `fixtures/` — Mock adatok teszteléshez
+## Dokumentumok
 
----
+| Fájl | Tartalom |
+|------|---------|
+| `docs/E-Kozmu_Mobil_Specifikacio.md` | Teljes spec (képernyők, API, negatív ágak) |
+| `docs/SEQUENCE_DIAGRAMS.md` | 7 Mermaid sequence diagram |
+| `docs/DEPENDENCIES.md` | pubspec.yaml pontos verziókkal |
+| `docs/WIREFRAME_MAP.md` | Képernyő ID → UI elem leltár |
+| `fixtures/mock-data.json` | Mock adatok |
 
-## Általános szabályok
+## Nyelvi szabályok
 
-### Nyelv és lokalizáció
 - **Kód:** angol (változók, függvények, kommentek)
-- **UI szövegek:** magyar (hu-HU), MINDIG lokalizációs fájlból (`Localizable.strings` / `strings.xml`)
-- **Soha ne hardcode-olj magyar szöveget a kódba** — mindig string resource-ot használj
-- **Commit üzenetek:** angol, imperative mood (`Add payment flow`, nem `Added payment flow`)
-- **Dokumentáció:** magyar (a megrendelő nyelve)
+- **UI szövegek:** magyar — MINDIG `context.l10n.xxx` ARB fájlból, SOHA NE hardcode-olj
+- **Commit:** angol, imperative (`Add payment flow`)
 
-### Kódstílus
-- **Sorhossz:** max 120 karakter
-- **Indentálás:** 4 space (nem tab)
-- **Zárójelek:** same-line (K&R stílus)
-- **Elnevezések:**
-  - Swift: `camelCase` változók, `PascalCase` típusok, `SCREAMING_SNAKE` konstansok
-  - Kotlin: ugyanaz mint Swift
-  - Fájlok: `PascalCase.swift` / `PascalCase.kt`
+## Kódstílus
 
-### Architektúra
-- **MVVM** pattern mindkét platformon
-- **Dependency Injection:** Swinject (iOS) / Hilt (Android)
-- **Reactive:** Combine (iOS) / Kotlin Flow (Android)
-- **Navigáció:** SwiftUI NavigationStack (iOS) / Compose Navigation (Android)
-- **Egy ViewModel per képernyő** (kivéve shared ViewModelek mint `AuthViewModel`)
+- Lint: `very_good_analysis`
+- Sorhossz: max 120 karakter
+- Indentálás: 2 space
+- Elnevezés: `camelCase` változók, `PascalCase` osztályok, `snake_case` fájlok
+- Trailing comma: mindig
 
----
+## Architektúra — Feature-first + Cubit
 
-## iOS-specifikus szabályok
-
-### SwiftUI
-```swift
-// ✅ HELYES: Strukturált View
-struct HomeView: View {
-    @StateObject private var viewModel = HomeViewModel()
-    
-    var body: some View {
-        // Prefer smaller extracted views
-        ScrollView {
-            dashboardHeader
-            quickAccessGrid
-            activeCasesList
-        }
-        .task { await viewModel.loadDashboard() }
-        .refreshable { await viewModel.loadDashboard() }
-    }
-    
-    private var dashboardHeader: some View { ... }
-}
-
-// ❌ HELYTELEN: Mindent egy body-ba
-struct HomeView: View {
-    var body: some View {
-        ScrollView {
-            // 200 soros body...
-        }
-    }
-}
+```
+lib/features/{feature_name}/
+├── presentation/
+│   ├── {feature}_page.dart       # Oldal
+│   └── widgets/                  # Feature-specifikus widgetek
+└── cubit/
+    ├── {feature}_cubit.dart      # Üzleti logika
+    └── {feature}_state.dart      # Freezed state class
 ```
 
-### Hálózati hívások
-```swift
-// ✅ HELYES: Strukturált error handling
-func loadCases() async {
-    isLoading = true
-    defer { isLoading = false }
-    
-    do {
-        let response = try await apiClient.get(CasesResponse.self, from: .cases(status: .active, limit: 5))
-        self.cases = response.items
-        self.error = nil
-    } catch let error as APIError {
-        switch error {
-        case .unauthorized:
-            authService.logout()
-        case .networkUnavailable:
-            self.cases = try? await cacheService.getCachedCases()
-            self.error = .offline
-        default:
-            self.error = .general(error.localizedDescription)
-        }
-    }
-}
+- Egy Cubit per képernyő (kivéve shared: ConnectivityCubit, AuthCubit)
+- Cubit-ban NINCS UI kód, Page-ben NINCS üzleti logika
+- State mindig `@freezed` class (immutable)
 
-// ❌ HELYTELEN: try? mindent elnyel
-func loadCases() async {
-    let cases = try? await apiClient.get(...)
-    self.cases = cases ?? []
+## Helyes kódminták
+
+### Widget
+```dart
+// ✅ Kis extracted widgetek + BlocBuilder
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<HomeCubit, HomeState>(
+      builder: (context, state) {
+        if (state.isLoading && state.cases.isEmpty) return const LoadingState();
+        if (state.error is NoConnection && state.cases.isEmpty) return const ErrorState.offline();
+        if (state.cases.isEmpty) return const EmptyState();
+        return RefreshIndicator(
+          onRefresh: () => context.read<HomeCubit>().loadDashboard(),
+          child: CustomScrollView(slivers: [
+            const _DashboardHeader(),
+            _ActiveCasesList(cases: state.cases),
+            if (state.error is NoConnection) const SliverToBoxAdapter(child: OfflineBanner()),
+          ]),
+        );
+      },
+    );
+  }
 }
 ```
 
-### Token kezelés
-```swift
-// Keychain-t használj, SOHA nem UserDefaults-ot tokenekhez
-// ✅
-KeychainService.store(key: "access_token", value: token)
-
-// ❌
-UserDefaults.standard.set(token, forKey: "access_token")
-```
-
-### Tesztelés
-```bash
-# Unit tesztek futtatása
-xcodebuild test -scheme EKozmuMobil -destination 'platform=iOS Simulator,name=iPhone 15'
-
-# Egyetlen teszt class
-xcodebuild test -scheme EKozmuMobil -only-testing:EKozmuMobilTests/CoordinateServiceTests
-```
-
----
-
-## Android-specifikus szabályok
-
-### Jetpack Compose
-```kotlin
-// ✅ HELYES: State hoisting, ViewModel-ből
-@Composable
-fun HomeScreen(viewModel: HomeViewModel = hiltViewModel()) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    
-    HomeContent(
-        cases = uiState.cases,
-        isLoading = uiState.isLoading,
-        onRefresh = viewModel::loadDashboard,
-        onCaseTap = { id -> navController.navigate("case/$id") }
-    )
-}
-
-// ✅ Stateless composable (tesztelhető)
-@Composable
-fun HomeContent(
-    cases: List<Case>,
-    isLoading: Boolean,
-    onRefresh: () -> Unit,
-    onCaseTap: (String) -> Unit
-) { ... }
-
-// ❌ HELYTELEN: ViewModel közvetlenül a composable-ben
-@Composable
-fun HomeScreen() {
-    val viewModel = viewModel<HomeViewModel>()
-    // Nem tesztelhető, nem preview-zható
+### Cubit error handling
+```dart
+// ✅ Strukturált, offline fallback
+Future<void> loadCases() async {
+  emit(state.copyWith(isLoading: true, error: null));
+  try {
+    final cases = await _caseService.getActiveCases(limit: 5);
+    emit(state.copyWith(isLoading: false, cases: cases));
+  } on NoConnection {
+    final cached = await _database.getCachedCases();
+    emit(state.copyWith(isLoading: false, cases: cached, error: const NoConnection()));
+  } on Unauthorized {
+    _authService.logout();
+  } on ApiError catch (e) {
+    emit(state.copyWith(isLoading: false, error: e));
+  }
 }
 ```
 
-### Hálózat
-```kotlin
-// ✅ Retrofit + sealed class
-sealed class ApiResult<out T> {
-    data class Success<T>(val data: T) : ApiResult<T>()
-    data class Error(val code: Int, val message: String) : ApiResult<Nothing>()
-    data object NetworkError : ApiResult<Nothing>()
-    data object Loading : ApiResult<Nothing>()
+### State (Freezed)
+```dart
+@freezed
+class HomeState with _$HomeState {
+  const factory HomeState({
+    @Default([]) List<Case> cases,
+    @Default(0) int unreadCount,
+    @Default(false) bool isLoading,
+    ApiError? error,
+    CaseDraft? pendingDraft,
+  }) = _HomeState;
 }
 ```
 
-### Tesztelés
-```bash
-# Unit tesztek
-./gradlew testDebugUnitTest
-
-# Instrumented tesztek
-./gradlew connectedDebugAndroidTest
-
-# Egyetlen teszt class
-./gradlew testDebugUnitTest --tests "hu.ekozmu.mobile.core.service.CoordinateServiceTest"
-```
-
----
-
-## Közös szabályok mindkét platformra
-
-### Képernyő implementáció checklist
-
-Minden képernyő implementálásakor kövesd ezt a sorrendet:
-
-1. **Model:** Data class / struct a specifikáció 4. fejezete alapján
-2. **Service:** API hívás a specifikáció 7. fejezete alapján
-3. **ViewModel:** Üzleti logika + állapotkezelés
-4. **View:** UI a wireframe és design system alapján
-5. **Happy path tesztelés:** Unit test a ViewModel-re
-6. **Negatív ágak:** A specifikáció „Negatív ágak" szekciója alapján error handling
-7. **Offline viselkedés:** A specifikáció 9. fejezete (Offline architektúra) alapján
-8. **Accessibility:** VoiceOver / TalkBack label-ek, minimum tap target 44pt/48dp
-
-### Error handling minta
-
-```
-// Minden képernyőn legyen:
-// 1. Loading state (skeleton / spinner)
-// 2. Error state (hibaüzenet + retry gomb)
-// 3. Empty state (ha nincs adat)
-// 4. Offline state (cache + offline banner)
-// 5. Success state (normál megjelenítés)
-
-enum ScreenState<T> {
-    case loading
-    case success(T)
-    case error(AppError)
-    case empty
-    case offline(cached: T?)
+### Modell (Freezed + JSON)
+```dart
+@freezed
+class Case with _$Case {
+  const factory Case({
+    required String id,
+    required CaseStatus status,
+    required String settlement,
+    required String hrsz,
+    @Default([]) List<OperatorResponse> operators,
+    PaymentInfo? payment,
+  }) = _Case;
+  factory Case.fromJson(Map<String, dynamic> json) => _$CaseFromJson(json);
 }
 ```
 
-### EOV ↔ WGS84 koordináta transzformáció
-
-```
-// KRITIKUS: Mindig validáld a referencia pontokkal!
-// Budapest Gellért-hegy: EOV(649254, 238374) ≈ WGS84(47.4856, 19.0453)
-// Debrecen Nagytemplom: EOV(858134, 237818) ≈ WGS84(47.5314, 21.6249)
-// Sopron Tűztorony: EOV(463866, 262917) ≈ WGS84(47.6865, 16.5918)
-//
-// Megengedett eltérés: < 1 méter
-// Ha a teszt referencia pontok > 1m eltérést mutatnak, a proj4 definíció hibás!
-```
-
-### Biztonsági szabályok
-
-- **SOHA ne logolj:** access_token, refresh_token, password, személyes adat
-- **SOHA ne tárold plain text-ben:** tokenek, PIN, biometrikus adat
-- **MINDIG használj:** HTTPS, certificate pinning (production), input sanitization
-- **API kulcsok:** environment variable / build configuration, SOHA nem source code-ban
-
-### Git workflow
-
-```
-main          ← production release
-├── develop   ← integrációs branch
-│   ├── feature/EGY-01-type-selection    ← képernyőnkénti feature branch
-│   ├── feature/MAP-01-map-view
-│   ├── fix/HPOT-01-deadline-calculation
-│   └── ...
-
-Branch naming: feature/{SCREEN_ID}-{short-description}
-                fix/{SCREEN_ID}-{short-description}
-                chore/{description}
-
-PR: legalább 1 review, CI zöld, tesztek passz
+### Navigáció (GoRouter)
+```dart
+final router = GoRouter(
+  redirect: (context, state) {
+    final isLoggedIn = context.read<AuthCubit>().state.isAuthenticated;
+    if (!isLoggedIn && state.matchedLocation != '/login') return '/login';
+    return null;
+  },
+  routes: [
+    StatefulShellRoute.indexedStack(
+      builder: (_, __, child) => AppScaffold(child: child),
+      branches: [/* 5 tabs */],
+    ),
+  ],
+);
 ```
 
-### CI/CD
+## Biztonsági szabályok
 
-```yaml
-# Minden PR-nél:
-- Lint (SwiftLint / ktlint)
-- Unit tesztek
-- Build (debug)
+- SOHA ne logolj: access_token, refresh_token, jelszó
+- Token: MINDIG `flutter_secure_storage`, SOHA NEM `SharedPreferences`
+- API kulcsok: `--dart-define`, SOHA nem source code-ban
+- HTTPS + certificate pinning production-ben
 
-# Develop merge-nél:
-- Teljes tesztkészlet
-- UI tesztek
-- Build (release)
-- TestFlight / Firebase App Distribution deploy
+## Képernyő implementáció checklist
 
-# Main merge-nél (release):
-- Teljes tesztkészlet
-- Security scan
-- App Store / Play Store upload
-```
+1. Freezed model → `dart run build_runner build`
+2. Service (Dio API hívás)
+3. Cubit + State
+4. Page widget
+5. Happy path teszt (mocktail)
+6. Negatív ágak (spec alapján)
+7. Offline viselkedés
+8. Accessibility (Semantics, 48×48 tap)
+9. Lokalizáció (`app_hu.arb`)
 
----
-
-## Hasznos parancsok
+## Parancsok
 
 ```bash
-# Mock szerver indítása (fejlesztés közben)
-cd fixtures && npx json-server --watch mock-api.json --port 3001
-
-# iOS szimulátorban futtatás
-open -a Simulator && xcodebuild -scheme EKozmuMobil -destination 'platform=iOS Simulator,name=iPhone 15' build
-
-# Android emulátoron futtatás
-./gradlew installDebug && adb shell am start -n hu.ekozmu.mobile/.MainActivity
+dart run build_runner build --delete-conflicting-outputs  # Kód generálás
+flutter gen-l10n                                          # Lokalizáció
+flutter test                                               # Tesztek
+flutter test --coverage                                    # Coverage
+flutter analyze                                            # Lint
+dart format lib/ test/ --line-length 120                   # Format
+flutter run --dart-define=API_BASE_URL=http://localhost:3001  # Dev futtatás
+cd fixtures && npx json-server --watch mock-data.json --port 3001  # Mock API
 ```
 
----
+## Git workflow
 
-## Tudnivalók erről a projektről
+```
+main → develop → feature/{SCREEN_ID}-{description}
+PR: 1 review, CI zöld, tesztek passz
+```
 
-- A **314/2012. Korm. rendelet** szabályozza a közműegyeztetési díjakat — ezek nem módosíthatók kliens oldalon
-- Az **e-közmű rendszer** (Lechner Tudásközpont) WMS/WMTS szolgáltatása lehet lassú — mindig legyen timeout és fallback
-- Az **Ügyfélkapu+** és **DÁP** rendszerek állami infrastruktúra — számíts időszakos karbantartásra (hétvégén)
-- A **SimplePay SDK** nem open source — az OTP-vel külön SDK hozzáférési szerződés szükséges
-- **EOV koordináta rendszer** magyar sajátosság — a legtöbb globális lib nem ismeri, proj4 definíció kell
+## Projekt-specifikus tudnivalók
+
+- **314/2012. Korm. rendelet** → díjak nem módosíthatók kliens oldalon
+- **e-közmű WMS** lehet lassú → timeout + offline fallback
+- **ÜK+/DÁP** állami infra → hétvégi karbantartás
+- **AR** az egyetlen platform-specifikus rész (Platform Channel)
+- **EOV** (`proj4dart`) → validáld a 3 referencia ponttal (< 1m eltérés)
+- **flutter_map** ingyenes → nincs Google Maps API key költség
