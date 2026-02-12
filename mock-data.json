@@ -1,0 +1,577 @@
+{
+  "users": [
+    {
+      "id": "usr_kovacs01",
+      "name": "Kovács István",
+      "email": "kovacs.istvan@tervezoiroda.hu",
+      "authProvider": "ugyfelkapu",
+      "subscription": "premium",
+      "subscriptionExpiresAt": "2027-01-15T00:00:00Z",
+      "createdAt": "2025-06-01T08:00:00Z",
+      "stats": {
+        "totalCases": 24,
+        "activeCases": 3,
+        "closedCases": 21
+      }
+    },
+    {
+      "id": "usr_nagy02",
+      "name": "Nagy Katalin",
+      "email": "nagy.katalin@kivitelezokft.hu",
+      "authProvider": "dap",
+      "subscription": "basic",
+      "subscriptionExpiresAt": "2026-12-01T00:00:00Z",
+      "createdAt": "2025-09-15T10:30:00Z",
+      "stats": {
+        "totalCases": 8,
+        "activeCases": 1,
+        "closedCases": 7
+      }
+    },
+    {
+      "id": "usr_szabo03",
+      "name": "Szabó Péter",
+      "email": null,
+      "authProvider": "ugyfelkapu",
+      "subscription": "free",
+      "subscriptionExpiresAt": null,
+      "createdAt": "2026-02-10T14:00:00Z",
+      "stats": {
+        "totalCases": 0,
+        "activeCases": 0,
+        "closedCases": 0
+      }
+    }
+  ],
+
+  "operators": [
+    {
+      "id": "op_fogaz",
+      "name": "FŐGÁZ Földgázelosztó Zrt.",
+      "utilityType": "gas",
+      "contactEmail": "kozmuegyeztetes@fogaz.hu",
+      "contactPhone": "+36-1-477-1234"
+    },
+    {
+      "id": "op_fvm",
+      "name": "Fővárosi Vízművek Zrt.",
+      "utilityType": "water",
+      "contactEmail": "egyeztetes@vizmuvek.hu",
+      "contactPhone": "+36-1-465-2300"
+    },
+    {
+      "id": "op_fcsm",
+      "name": "Fővárosi Csatornázási Művek Zrt.",
+      "utilityType": "sewer",
+      "contactEmail": "kozmu@fcsm.hu",
+      "contactPhone": "+36-1-455-4200"
+    },
+    {
+      "id": "op_elmu",
+      "name": "ELMŰ-ÉMÁSZ Hálózati Kft.",
+      "utilityType": "electric",
+      "contactEmail": "kozmuegyeztetes@elmu.hu",
+      "contactPhone": "+36-1-382-0500"
+    },
+    {
+      "id": "op_telekom",
+      "name": "Magyar Telekom Nyrt.",
+      "utilityType": "telecom",
+      "contactEmail": "kozmuegyeztetes@telekom.hu",
+      "contactPhone": "+36-1-458-0000"
+    }
+  ],
+
+  "cases": [
+    {
+      "id": "EK-2026-04821",
+      "type": "nyilatkozat_altalanos",
+      "status": "awaiting_statement",
+      "createdAt": "2026-02-01T10:30:00Z",
+      "updatedAt": "2026-02-10T14:20:00Z",
+      "settlement": "Budapest",
+      "district": "XI. ker.",
+      "hrsz": "4523/1",
+      "polygon": {
+        "type": "Polygon",
+        "coordinates": [[[19.0450, 47.4850], [19.0460, 47.4850], [19.0460, 47.4860], [19.0450, 47.4860], [19.0450, 47.4850]]]
+      },
+      "operators": [
+        {
+          "operator": { "id": "op_fogaz", "name": "FŐGÁZ Földgázelosztó Zrt.", "utilityType": "gas" },
+          "status": "responded",
+          "respondedAt": "2026-02-08T09:15:00Z",
+          "statementPdfUrl": "/api/v1/cases/EK-2026-04821/statements/op_fogaz.pdf"
+        },
+        {
+          "operator": { "id": "op_fvm", "name": "Fővárosi Vízművek Zrt.", "utilityType": "water" },
+          "status": "pending"
+        },
+        {
+          "operator": { "id": "op_elmu", "name": "ELMŰ-ÉMÁSZ Hálózati Kft.", "utilityType": "electric" },
+          "status": "responded",
+          "respondedAt": "2026-02-05T11:00:00Z",
+          "statementPdfUrl": "/api/v1/cases/EK-2026-04821/statements/op_elmu.pdf"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc_001",
+          "filename": "helyszinrajz_4523-1.pdf",
+          "mimeType": "application/pdf",
+          "sizeBytes": 2456789,
+          "uploadedAt": "2026-02-01T10:32:00Z",
+          "isGeoreferenced": true,
+          "validationWarnings": []
+        },
+        {
+          "id": "doc_002",
+          "filename": "tervrajz_2024.dxf",
+          "mimeType": "application/dxf",
+          "sizeBytes": 8901234,
+          "uploadedAt": "2026-02-01T10:33:00Z",
+          "isGeoreferenced": true,
+          "validationWarnings": []
+        }
+      ],
+      "payment": {
+        "transactionId": "SP-2026-123456",
+        "amount": 19050,
+        "amountNet": 15000,
+        "vatRate": 0.27,
+        "status": "success",
+        "paidAt": "2026-02-01T10:35:00Z",
+        "cardLast4": "4821"
+      },
+      "supplements": [],
+      "certificate": null,
+      "timeline": [
+        { "event": "created", "timestamp": "2026-02-01T10:30:00Z", "description": "Kérelem létrehozva" },
+        { "event": "payment_success", "timestamp": "2026-02-01T10:35:00Z", "description": "Fizetés sikeres (19.050 Ft)" },
+        { "event": "submitted", "timestamp": "2026-02-01T10:35:00Z", "description": "Kérelem benyújtva" },
+        { "event": "operator_notified", "timestamp": "2026-02-01T10:36:00Z", "description": "Üzemeltetők értesítve (3 db)" },
+        { "event": "statement_received", "timestamp": "2026-02-05T11:00:00Z", "description": "ELMŰ-ÉMÁSZ nyilatkozott" },
+        { "event": "statement_received", "timestamp": "2026-02-08T09:15:00Z", "description": "FŐGÁZ nyilatkozott" }
+      ]
+    },
+    {
+      "id": "EK-2026-04756",
+      "type": "nyilatkozat_altalanos",
+      "status": "supplement_needed",
+      "createdAt": "2026-01-15T08:00:00Z",
+      "updatedAt": "2026-02-05T14:30:00Z",
+      "settlement": "Budapest",
+      "district": "XIII. ker.",
+      "hrsz": "26789/2",
+      "polygon": {
+        "type": "Polygon",
+        "coordinates": [[[19.0700, 47.5200], [19.0720, 47.5200], [19.0720, 47.5215], [19.0700, 47.5215], [19.0700, 47.5200]]]
+      },
+      "operators": [
+        {
+          "operator": { "id": "op_fogaz", "name": "FŐGÁZ Földgázelosztó Zrt.", "utilityType": "gas" },
+          "status": "supplement_requested",
+          "supplementRequest": {
+            "id": "supp_req_001",
+            "operatorId": "op_fogaz",
+            "operatorName": "FŐGÁZ Földgázelosztó Zrt.",
+            "requestedAt": "2026-02-05T14:30:00Z",
+            "deadline": "2026-03-07T14:30:00Z",
+            "description": "A benyújtott tervrajzon a gázvezeték nyomvonala nem egyezik a nyilvántartásunkkal. Kérjük a helyszínrajz javítását a csatlakozási pont (EOV: 649321, 238456) és a telekhatár közötti szakaszon. A javított tervrajznak tartalmaznia kell a védőtávolság jelölését is.",
+            "contactPerson": "Tóth Anna"
+          }
+        },
+        {
+          "operator": { "id": "op_fvm", "name": "Fővárosi Vízművek Zrt.", "utilityType": "water" },
+          "status": "responded",
+          "respondedAt": "2026-01-22T10:00:00Z"
+        }
+      ],
+      "documents": [
+        {
+          "id": "doc_010",
+          "filename": "helyszinrajz_26789-2.pdf",
+          "mimeType": "application/pdf",
+          "sizeBytes": 3200000,
+          "uploadedAt": "2026-01-15T08:05:00Z",
+          "isGeoreferenced": true,
+          "validationWarnings": []
+        }
+      ],
+      "payment": {
+        "transactionId": "SP-2026-098765",
+        "amount": 19050,
+        "amountNet": 15000,
+        "vatRate": 0.27,
+        "status": "success",
+        "paidAt": "2026-01-15T08:10:00Z",
+        "cardLast4": "7732"
+      },
+      "supplements": [],
+      "certificate": null,
+      "timeline": [
+        { "event": "created", "timestamp": "2026-01-15T08:00:00Z", "description": "Kérelem létrehozva" },
+        { "event": "submitted", "timestamp": "2026-01-15T08:10:00Z", "description": "Kérelem benyújtva" },
+        { "event": "statement_received", "timestamp": "2026-01-22T10:00:00Z", "description": "Fővárosi Vízművek nyilatkozott" },
+        { "event": "supplement_requested", "timestamp": "2026-02-05T14:30:00Z", "description": "FŐGÁZ hiánypótlást kért" }
+      ]
+    },
+    {
+      "id": "EK-2025-03891",
+      "type": "nyilatkozat_sajatos",
+      "status": "closed_success",
+      "createdAt": "2025-11-20T09:00:00Z",
+      "updatedAt": "2025-12-15T16:00:00Z",
+      "settlement": "Érd",
+      "district": null,
+      "hrsz": "15234",
+      "polygon": null,
+      "operators": [
+        {
+          "operator": { "id": "op_fogaz", "name": "FŐGÁZ Földgázelosztó Zrt.", "utilityType": "gas" },
+          "status": "responded",
+          "respondedAt": "2025-12-01T08:00:00Z"
+        },
+        {
+          "operator": { "id": "op_fvm", "name": "Fővárosi Vízművek Zrt.", "utilityType": "water" },
+          "status": "responded",
+          "respondedAt": "2025-12-10T14:00:00Z"
+        }
+      ],
+      "documents": [],
+      "payment": {
+        "transactionId": "SP-2025-555555",
+        "amount": 57150,
+        "amountNet": 45000,
+        "vatRate": 0.27,
+        "status": "success",
+        "paidAt": "2025-11-20T09:15:00Z",
+        "cardLast4": "1234"
+      },
+      "supplements": [],
+      "certificate": {
+        "pdfUrl": "/api/v1/cases/EK-2025-03891/pdf",
+        "issuedAt": "2025-12-15T16:00:00Z",
+        "validUntil": "2026-12-15T16:00:00Z",
+        "signedBy": "Lechner Tudásközpont"
+      },
+      "timeline": [
+        { "event": "created", "timestamp": "2025-11-20T09:00:00Z", "description": "Kérelem létrehozva" },
+        { "event": "submitted", "timestamp": "2025-11-20T09:15:00Z", "description": "Kérelem benyújtva" },
+        { "event": "statement_received", "timestamp": "2025-12-01T08:00:00Z", "description": "FŐGÁZ nyilatkozott" },
+        { "event": "statement_received", "timestamp": "2025-12-10T14:00:00Z", "description": "Vízművek nyilatkozott" },
+        { "event": "closed", "timestamp": "2025-12-15T16:00:00Z", "description": "Ügy lezárva — nyilatkozat kiadva" }
+      ]
+    }
+  ],
+
+  "notifications": [
+    {
+      "id": "notif_001",
+      "type": "supplement_request",
+      "title": "Hiánypótlás szükséges",
+      "body": "A FŐGÁZ hiánypótlást kért az EK-2026-04756 ügyhöz. Határidő: 2026. március 7.",
+      "caseId": "EK-2026-04756",
+      "isRead": false,
+      "createdAt": "2026-02-05T14:31:00Z"
+    },
+    {
+      "id": "notif_002",
+      "type": "statement_received",
+      "title": "Nyilatkozat beérkezett",
+      "body": "A FŐGÁZ nyilatkozott az EK-2026-04821 ügyben.",
+      "caseId": "EK-2026-04821",
+      "isRead": false,
+      "createdAt": "2026-02-08T09:16:00Z"
+    },
+    {
+      "id": "notif_003",
+      "type": "statement_received",
+      "title": "Nyilatkozat beérkezett",
+      "body": "Az ELMŰ-ÉMÁSZ nyilatkozott az EK-2026-04821 ügyben.",
+      "caseId": "EK-2026-04821",
+      "isRead": true,
+      "createdAt": "2026-02-05T11:01:00Z"
+    },
+    {
+      "id": "notif_004",
+      "type": "deadline_warning",
+      "title": "Határidő figyelmeztetés",
+      "body": "A hiánypótlási határidő 30 nap múlva jár le (EK-2026-04756).",
+      "caseId": "EK-2026-04756",
+      "isRead": true,
+      "createdAt": "2026-02-05T15:00:00Z"
+    },
+    {
+      "id": "notif_005",
+      "type": "payment_confirmed",
+      "title": "Fizetés sikeres",
+      "body": "A 19.050 Ft összegű fizetés sikeresen megtörtént (EK-2026-04821).",
+      "caseId": "EK-2026-04821",
+      "isRead": true,
+      "createdAt": "2026-02-01T10:36:00Z"
+    },
+    {
+      "id": "notif_006",
+      "type": "case_closed",
+      "title": "Ügy lezárva",
+      "body": "Az EK-2025-03891 ügy sikeresen lezárult. A közműnyilatkozat letölthető.",
+      "caseId": "EK-2025-03891",
+      "isRead": true,
+      "createdAt": "2025-12-15T16:01:00Z"
+    }
+  ],
+
+  "pipelines": [
+    {
+      "id": "pipe_gas_001",
+      "utilityType": "gas",
+      "material": "PE 100 SDR 11",
+      "diameter": 160,
+      "pressure": 4,
+      "depthEstimate": 1.2,
+      "installYear": 2014,
+      "status": "active",
+      "operatorId": "op_fogaz",
+      "operatorName": "FŐGÁZ Földgázelosztó Zrt.",
+      "safetyDistance": 1.0,
+      "safetyNote": "Nagyközépnyomású vezeték — kézi ásás kötelező a védőtávolságon belül!",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.0440, 47.4845],
+          [19.0445, 47.4848],
+          [19.0450, 47.4852],
+          [19.0458, 47.4855],
+          [19.0465, 47.4858]
+        ]
+      }
+    },
+    {
+      "id": "pipe_water_001",
+      "utilityType": "water",
+      "material": "Öntöttvas",
+      "diameter": 200,
+      "pressure": 6,
+      "depthEstimate": 1.5,
+      "installYear": 1998,
+      "status": "active",
+      "operatorId": "op_fvm",
+      "operatorName": "Fővárosi Vízművek Zrt.",
+      "safetyDistance": 1.5,
+      "safetyNote": null,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.0442, 47.4840],
+          [19.0442, 47.4845],
+          [19.0442, 47.4850],
+          [19.0443, 47.4855],
+          [19.0443, 47.4860]
+        ]
+      }
+    },
+    {
+      "id": "pipe_electric_001",
+      "utilityType": "electric",
+      "material": "XLPE kábel",
+      "diameter": null,
+      "pressure": null,
+      "depthEstimate": 0.8,
+      "installYear": 2019,
+      "status": "active",
+      "operatorId": "op_elmu",
+      "operatorName": "ELMŰ-ÉMÁSZ Hálózati Kft.",
+      "safetyDistance": 0.5,
+      "safetyNote": "20 kV-os kábel — áramszünet egyeztetés szükséges munkavégzéshez!",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.0435, 47.4848],
+          [19.0440, 47.4848],
+          [19.0448, 47.4848],
+          [19.0455, 47.4849],
+          [19.0462, 47.4849],
+          [19.0470, 47.4850]
+        ]
+      }
+    },
+    {
+      "id": "pipe_sewer_001",
+      "utilityType": "sewer",
+      "material": "Beton DN400",
+      "diameter": 400,
+      "pressure": null,
+      "depthEstimate": 2.5,
+      "installYear": 1985,
+      "status": "active",
+      "operatorId": "op_fcsm",
+      "operatorName": "Fővárosi Csatornázási Művek Zrt.",
+      "safetyDistance": 2.0,
+      "safetyNote": "Gravitációs csatorna — szintkülönbség figyelembe vétele kötelező!",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.0438, 47.4842],
+          [19.0445, 47.4845],
+          [19.0452, 47.4850],
+          [19.0460, 47.4855]
+        ]
+      }
+    },
+    {
+      "id": "pipe_telecom_001",
+      "utilityType": "telecom",
+      "material": "HDPE védőcső + optikai kábel",
+      "diameter": 50,
+      "pressure": null,
+      "depthEstimate": 0.6,
+      "installYear": 2021,
+      "status": "active",
+      "operatorId": "op_telekom",
+      "operatorName": "Magyar Telekom Nyrt.",
+      "safetyDistance": 0.5,
+      "safetyNote": null,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [19.0448, 47.4843],
+          [19.0448, 47.4848],
+          [19.0449, 47.4853],
+          [19.0449, 47.4858]
+        ]
+      }
+    }
+  ],
+
+  "search_results": {
+    "address": [
+      {
+        "type": "address",
+        "label": "Budapest, XI. ker., Bartók Béla út 1.",
+        "settlement": "Budapest",
+        "district": "XI. ker.",
+        "latitude": 47.4735,
+        "longitude": 19.0524
+      },
+      {
+        "type": "address",
+        "label": "Budapest, XI. ker., Bartók Béla út 15.",
+        "settlement": "Budapest",
+        "district": "XI. ker.",
+        "latitude": 47.4728,
+        "longitude": 19.0530
+      },
+      {
+        "type": "address",
+        "label": "Budapest, XI. ker., Bartók Béla út 152.",
+        "settlement": "Budapest",
+        "district": "XI. ker.",
+        "latitude": 47.4690,
+        "longitude": 19.0590
+      }
+    ],
+    "hrsz": [
+      {
+        "type": "hrsz",
+        "label": "4523/1 — Budapest, XI. ker.",
+        "settlement": "Budapest",
+        "district": "XI. ker.",
+        "hrsz": "4523/1",
+        "latitude": 47.4855,
+        "longitude": 19.0455
+      },
+      {
+        "type": "hrsz",
+        "label": "4523/2 — Budapest, XI. ker.",
+        "settlement": "Budapest",
+        "district": "XI. ker.",
+        "hrsz": "4523/2",
+        "latitude": 47.4858,
+        "longitude": 19.0460
+      }
+    ]
+  },
+
+  "fee_table": {
+    "nyilatkozat_altalanos": { "net": 15000, "vat_rate": 0.27, "gross": 19050 },
+    "nyilatkozat_sajatos": { "net": 45000, "vat_rate": 0.27, "gross": 57150 },
+    "allasfoglalas": { "net": 15000, "vat_rate": 0.27, "gross": 19050 }
+  },
+
+  "coordinate_test_points": [
+    {
+      "name": "Budapest Gellért-hegy",
+      "eov": { "easting": 649254, "northing": 238374 },
+      "wgs84": { "latitude": 47.4856, "longitude": 19.0453 },
+      "tolerance_meters": 1.0
+    },
+    {
+      "name": "Debrecen Nagytemplom",
+      "eov": { "easting": 858134, "northing": 237818 },
+      "wgs84": { "latitude": 47.5314, "longitude": 21.6249 },
+      "tolerance_meters": 1.0
+    },
+    {
+      "name": "Sopron Tűztorony",
+      "eov": { "easting": 463866, "northing": 262917 },
+      "wgs84": { "latitude": 47.6865, "longitude": 16.5918 },
+      "tolerance_meters": 1.0
+    }
+  ],
+
+  "auth_tokens_mock": {
+    "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.mock_access_token",
+    "refresh_token": "mock_refresh_token_abc123",
+    "expires_in": 900
+  },
+
+  "api_errors": {
+    "unauthorized": {
+      "status": 401,
+      "body": { "error": { "code": "UNAUTHORIZED", "message": "A munkamenet lejárt." } }
+    },
+    "forbidden": {
+      "status": 403,
+      "body": { "error": { "code": "FORBIDDEN", "message": "Nincs jogosultsága ehhez a művelethez." } }
+    },
+    "not_found_hrsz": {
+      "status": 404,
+      "body": { "error": { "code": "HRSZ_NOT_FOUND", "message": "A megadott helyrajzi szám nem található." } }
+    },
+    "validation_error": {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "VALIDATION_ERROR",
+          "message": "Hibás adatok.",
+          "details": [
+            { "field": "hrsz", "message": "Érvénytelen helyrajzi szám formátum" },
+            { "field": "settlement", "message": "A település megadása kötelező" }
+          ]
+        }
+      }
+    },
+    "file_too_large": {
+      "status": 413,
+      "body": { "error": { "code": "FILE_TOO_LARGE", "message": "A fájl mérete meghaladja az 50 MB limitet." } }
+    },
+    "rate_limited": {
+      "status": 429,
+      "headers": { "Retry-After": "30" },
+      "body": { "error": { "code": "RATE_LIMITED", "message": "Túl sok kérés. Próbálja 30 másodperc múlva." } }
+    },
+    "deadline_expired": {
+      "status": 422,
+      "body": { "error": { "code": "DEADLINE_EXPIRED", "message": "A hiánypótlási határidő lejárt." } }
+    },
+    "case_already_closed": {
+      "status": 422,
+      "body": { "error": { "code": "CASE_ALREADY_CLOSED", "message": "Ez az ügy már lezárásra került." } }
+    },
+    "server_error": {
+      "status": 500,
+      "body": { "error": { "code": "SERVER_ERROR", "message": "Szerverhiba történt." } }
+    }
+  }
+}
